@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>マイ成績・テスト・部活ダッシュボード（完全版）</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-dark: #1d4ed8;
+      --secondary: #7c3aed;
+      --secondary-light: #f5f3ff;
+      --teal: #0d9488;
+      --teal-light: #f0fdfa;
+      --orange: #ea580c;
+      --orange-light: #fff7ed;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 70px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    /* ====================
+       🔒 ロック画面
+       ==================== */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .lock-screen.hidden { display: none; }
+
+    .lock-card { width: 100%; max-width: 340px; text-align: center; }
+    .lock-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .lock-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
+    .lock-subtitle { font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); margin-bottom: 24px; }
+
+    .lock-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+
+    .lock-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: transparent;
+      transition: all 0.15s;
+    }
+    .lock-dot.filled { background: white; border-color: white; transform: scale(1.1); }
+    .lock-dot.error { border-color: #fca5a5; background: #ef4444; }
+
+    .lock-error { min-height: 22px; font-size: 0.82rem; color: #fecaca; font-weight: 600; margin-bottom: 16px; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .lock-dots.shake { animation: shake 0.35s ease-in-out; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 270px;
+      margin: 0 auto;
+    }
+
+    .key-btn {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: white;
+      font-size: 1.6rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key-btn:active { background: rgba(255, 255, 255, 0.35); transform: scale(0.94); }
+    .key-btn.key-sub { background: transparent; border-color: transparent; font-size: 1.05rem; color: rgba(255, 255, 255, 0.85); }
+    .key-btn.key-sub:active { background: rgba(255, 255, 255, 0.15); }
+
+    /* ====================
+       アプリ本体・ヘッダー
+       ==================== */
+    .app-content.hidden { display: none; }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 18px 20px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-add {
+      background-color: white;
+      color: var(--primary);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .btn-add:hover { background-color: #f1f5f9; transform: translateY(-1px); }
+
+    .btn-header-sub {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: white;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+    }
+    .btn-header-sub:hover { background-color: rgba(255, 255, 255, 0.25); }
+
+    /* メインナビゲーションタブ */
+    .nav-bar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 10px;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      padding: 9px 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { background: var(--bg); color: var(--text); }
+
+    .nav-tab.active[data-tab="exams"] { background: var(--primary-light); color: var(--primary); }
+    .nav-tab.active[data-tab="ratings"] { background: var(--secondary-light); color: var(--secondary); }
+    .nav-tab.active[data-tab="planner"] { background: var(--teal-light); color: var(--teal); }
+    .nav-tab.active[data-tab="club"] { background: var(--orange-light); color: var(--orange); }
+
+    @media (max-width: 600px) {
+      .nav-tab { flex-direction: column; gap: 2px; font-size: 0.72rem; padding: 7px 2px; }
+      .nav-icon { font-size: 1.1rem; line-height: 1.2; }
+    }
+
+    /* コンテナ・共通カード */
+    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .selector-group { margin-bottom: 14px; }
+    .selector-group:last-child { margin-bottom: 0; }
+    .selector-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover { background: #e2e8f0; color: var(--text); }
+    .pill-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+    .pill-btn.active.rating-pill { background: var(--secondary); border-color: var(--secondary); box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25); }
+    .pill-btn.active.planner-pill { background: var(--teal); border-color: var(--teal); box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25); }
+
+    /* サマリーカード */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .summary-title { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .summary-value { font-size: 1.7rem; font-weight: 800; color: var(--primary); }
+    .summary-value.grade-color { color: var(--secondary); }
+    .summary-value.teal-color { color: var(--teal); }
+    .summary-value.orange-color { color: var(--orange); }
+    .summary-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* 詳細ヘッダー */
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .detail-title { font-size: 1.2rem; font-weight: 700; }
+
+    .badge { font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .badge-test { background: var(--primary-light); color: var(--primary); }
+    .badge-grade { background: var(--secondary-light); color: var(--secondary); }
+    .badge-teal { background: var(--teal-light); color: var(--teal); }
+
+    .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-edit { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-edit:hover { background: #e2e8f0; }
+    .btn-delete { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-delete:hover { background: #fee2e2; }
+    .btn-teal-sm { background: var(--teal); color: white; }
+
+    .memo-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--warning);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+    .memo-box strong { display: block; font-size: 0.78rem; color: #b45309; margin-bottom: 2px; }
+
+    /* 科目バーリスト */
+    .subject-list { display: flex; flex-direction: column; gap: 14px; }
+    .subject-item { display: grid; grid-template-columns: 145px 1fr 165px; align-items: center; gap: 12px; }
+
+    @media (max-width: 600px) {
+      .subject-item { grid-template-columns: 1fr auto; gap: 6px; }
+      .bar-container { grid-column: 1 / -1; order: 3; }
+    }
+
+    .subject-name { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tag-2x { font-size: 0.68rem; background: var(--primary-light); color: var(--primary); padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+
+    .bar-container { background: #f1f5f9; height: 16px; border-radius: 999px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #2563eb); transition: width 0.5s ease-out; }
+    .bar-fill.high { background: linear-gradient(90deg, #34d399, #10b981); }
+    .bar-fill.low { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .bar-fill.grade-bar { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+    .bar-fill.grade-bar-5 { background: linear-gradient(90deg, #34d399, #059669); }
+    .bar-fill.grade-bar-low { background: linear-gradient(90deg, #fbbf24, #d97706); }
+
+    .score-display { text-align: right; font-weight: 700; font-size: 1.05rem; }
+    .score-max-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .score-diff { display: block; font-size: 0.72rem; font-weight: 600; }
+    .diff-plus { color: var(--success); }
+    .diff-minus { color: var(--danger); }
+    .diff-neutral { color: var(--muted); }
+
+    /* 通算評定バナー */
+    .overall-banner {
+      background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .overall-banner-title { font-size: 0.9rem; font-weight: 700; color: #5b21b6; }
+    .overall-banner-sub { font-size: 0.78rem; color: #6d28d9; }
+    .overall-banner-val { font-size: 1.6rem; font-weight: 800; color: var(--secondary); }
+
+    /* ====================
+       📅 試験日程・範囲・提出物
+       ==================== */
+    .planner-banner {
+      background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .countdown-num { font-size: 1.45rem; font-weight: 800; color: var(--teal); }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head h3 { font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+
+    .progress-wrap { background: #f1f5f9; height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #14b8a6, #0d9488); transition: width 0.3s ease; }
+
+    .task-list, .schedule-list, .scope-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .task-item.done { background: #f8fafc; opacity: 0.7; }
+    .task-left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
+    .task-checkbox { width: 22px; height: 22px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
+    .task-title { font-weight: 700; font-size: 0.95rem; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+    .task-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .sub-pill { background: white; border: 1px solid var(--border); padding: 1px 7px; border-radius: 5px; font-weight: 600; color: var(--text); }
+
+    .schedule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-left: 4px solid var(--teal);
+      background: var(--bg);
+      border-radius: 0 10px 10px 0;
+      flex-wrap: wrap;
+    }
+    .schedule-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+    .schedule-day { font-weight: 700; font-size: 0.85rem; background: var(--teal-light); color: var(--teal); padding: 3px 9px; border-radius: 6px; }
+    .schedule-period { font-weight: 700; font-size: 0.85rem; color: var(--muted); }
+    .schedule-subject { font-weight: 700; font-size: 1rem; }
+    .schedule-note { font-size: 0.8rem; color: var(--muted); }
+
+    .scope-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #ffffff; }
+    .scope-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .scope-subject { font-weight: 700; font-size: 1rem; color: var(--primary-dark); }
+    .scope-body { font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
+    .scope-line strong { font-size: 0.78rem; color: var(--muted); margin-right: 6px; }
+
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-icon {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-icon:hover { background: #e2e8f0; }
+    .btn-icon.del { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .btn-icon.copy { color: var(--orange); border-color: #fed7aa; background: var(--orange-light); }
+
+    /* ====================
+       🏃 部活予定（週間カレンダー）
+       ==================== */
+    .week-nav-card {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 1px solid #fed7aa;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .week-nav-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .week-range-title { font-size: 1.1rem; font-weight: 800; color: #9a3412; text-align: center; flex: 1; min-width: 190px; }
+    .week-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .btn-week { background: white; color: #9a3412; border: 1px solid #fdba74; padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-week:hover { background: #ffedd5; }
+
+    .week-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #fed7aa;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .week-grid { display: flex; flex-direction: column; gap: 12px; }
+
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; transition: box-shadow 0.2s; }
+    .day-card.is-today { border: 2px solid var(--orange); box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12); }
+
+    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
+    .day-label-wrap { display: flex; align-items: center; gap: 8px; }
+    .day-badge { font-size: 0.82rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: #f1f5f9; color: var(--text); }
+    .day-badge.sat { background: #dbeafe; color: #1d4ed8; }
+    .day-badge.sun { background: #fee2e2; color: #b91c1c; }
+
+    .today-tag { font-size: 0.7rem; font-weight: 700; background: var(--orange); color: white; padding: 2px 8px; border-radius: 999px; }
+
+    .btn-day-add { background: var(--orange-light); color: var(--orange); border: 1px solid #fed7aa; padding: 4px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-day-add:hover { background: #ffedd5; }
+
+    .club-events { display: flex; flex-direction: column; gap: 8px; }
+    .club-empty { font-size: 0.82rem; color: #94a3b8; padding: 2px 4px; }
+
+    .club-event-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border-left: 4px solid var(--orange);
+    }
+    .club-event-item.type-match { background: #fef2f2; border-left-color: var(--danger); }
+    .club-event-item.type-off { background: #f0fdf4; border-left-color: var(--success); }
+    .club-event-item.type-other { background: #f8fafc; border-left-color: var(--primary); }
+
+    .club-event-body { flex: 1; min-width: 0; }
+    .club-event-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+
+    .club-type-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #ffedd5; color: #c2410c; }
+    .type-match .club-type-tag { background: #fee2e2; color: #b91c1c; }
+    .type-off .club-type-tag { background: #dcfce7; color: #15803d; }
+    .type-other .club-type-tag { background: #dbeafe; color: #1d4ed8; }
+
+    .club-time { font-weight: 800; font-size: 0.95rem; color: var(--text); }
+    .club-title { font-weight: 700; font-size: 0.95rem; }
+    .club-note { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* コピー先選択グリッド */
+    .copy-preview {
+      background: var(--orange-light);
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .copy-days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .copy-day-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--bg);
+    }
+    .copy-day-label:has(input:checked) {
+      background: var(--orange-light);
+      border-color: var(--orange);
+      color: #9a3412;
+    }
+    .copy-day-label input { width: 18px; height: 18px; accent-color: var(--orange); }
+
+    /* データ移行ボックス */
+    .transfer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .transfer-box h3 { font-size: 0.95rem; margin-bottom: 6px; }
+    .transfer-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+    .transfer-textarea {
+      width: 100%;
+      font-family: monospace;
+      font-size: 0.78rem;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      margin-bottom: 8px;
+    }
+
+    /* モーダル */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+    .modal h2 { font-size: 1.2rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .form-control { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; font-family: inherit; }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+    .time-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+
+    .preset-btns { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .btn-preset { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-preset:hover { background: #e2e8f0; }
+
+    .subject-inputs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .subject-header-grid,
+    .subject-row { display: grid; grid-template-columns: 1.4fr 0.85fr 0.85fr 0.95fr 32px; gap: 6px; align-items: center; }
+    .rating-header-grid,
+    .rating-row { display: grid; grid-template-columns: 1.6fr 1fr 32px; gap: 8px; align-items: center; }
+    .subject-header-grid,
+    .rating-header-grid { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+
+    @media (max-width: 520px) {
+      .modal { padding: 16px; }
+      .subject-header-grid,
+      .subject-row { grid-template-columns: 1.3fr 0.8fr 0.75fr 0.9fr 28px; gap: 4px; }
+      .form-control { padding: 7px 6px; font-size: 0.82rem; }
+    }
+
+    .btn-remove-row { background: #fee2e2; color: var(--danger); width: 100%; height: 36px; border-radius: 6px; font-size: 1rem; }
+    .btn-add-row { background: var(--primary-light); color: var(--primary); padding: 6px 12px; font-size: 0.85rem; width: 100%; }
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .btn-cancel { background: var(--bg); color: var(--text); padding: 10px 18px; }
+    .btn-save { background: var(--primary); color: white; padding: 10px 22px; }
+    .btn-save:hover { background: var(--primary-dark); }
+
+    .empty-state { text-align: center; padding: 30px 16px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- 🔒 ロック画面 -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">マイ成績ダッシュボード</div>
+      <div class="lock-subtitle">パスコードを入力してください</div>
+
+      <div class="lock-dots" id="lockDots"></div>
+      <div class="lock-error" id="lockError"></div>
+
+      <div class="keypad">
+        <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+        <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+        <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+        <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+        <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+        <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+        <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+        <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+        <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+        <button type="button" class="key-btn key-sub" onclick="clearKeys()">クリア</button>
+        <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+        <button type="button" class="key-btn key-sub" onclick="deleteKey()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📊 アプリ本体 -->
+  <div class="app-content hidden" id="appContent">
+    <header>
+      <div class="header-inner">
+        <h1>📊 マイ成績ダッシュボード</h1>
+        <div class="header-actions">
+          <button class="btn-add" id="headerAddBtn" onclick="handleHeaderAdd()">＋ 試験を追加</button>
+          <button class="btn-header-sub" onclick="openTransferModal()">💾 データ移行</button>
+          <button class="btn-header-sub" onclick="lockApp()">🔒 ロック</button>
+          <button class="btn-header-sub" onclick="resetData()">初期化</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ページ切り替えナビ（4タブ） -->
+    <nav class="nav-bar">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="exams" onclick="switchTab('exams')">
+          <span class="nav-icon">📊</span><span>定期試験</span>
+        </button>
+        <button class="nav-tab" data-tab="ratings" onclick="switchTab('ratings')">
+          <span class="nav-icon">⭐</span><span>評定</span>
+        </button>
+        <button class="nav-tab" data-tab="planner" onclick="switchTab('planner')">
+          <span class="nav-icon">📅</span><span>試験対策</span>
+        </button>
+        <button class="nav-tab" data-tab="club" onclick="switchTab('club')">
+          <span class="nav-icon">🏃</span><span>部活予定</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="container">
+      <!-- ページ1：定期試験 -->
+      <section class="page-section active" id="page-exams">
+        <div class="card">
+          <div class="selector-group">
+            <span class="selector-label">🎓 学年を選ぶ</span>
+            <div class="pill-list" id="examYearList"></div>
+          </div>
+          <div class="selector-group">
+            <span class="selector-label">📝 試験を選ぶ</span>
+            <div class="pill-list" id="examRecordList"></div>
+          </div>
+        </div>
+        <div class="summary-grid" id="examSummaryGrid"></div>
+        <div class="card" id="examDetailCard"></div>
+      </section>
+
+      <!-- ページ2：評定（通知表） -->
+      <section class="page-section" id="page-ratings">
+        <div class="overall-banner" id="overallRatingBanner"></div>
+        <div class="card">
+          <div class="selector-group">
+            <span class="selector-label">🎓 学年を選ぶ</span>
+            <div class="pill-list" id="ratingYearList"></div>
+          </div>
+          <div class="selector-group">
+            <span class="selector-label">🏅 学期を選ぶ</span>
+            <div class="pill-list" id="ratingTermList"></div>
+          </div>
+        </div>
+        <div class="summary-grid" id="ratingSummaryGrid"></div>
+        <div class="card" id="ratingDetailCard"></div>
+      </section>
+
+      <!-- ページ3：試験日程・範囲・提出物 -->
+      <section class="page-section" id="page-planner">
+        <div class="card">
+          <div class="selector-group">
+            <span class="selector-label">
+              <span>📌 対象の試験を選ぶ</span>
+              <button class="btn-sm btn-teal-sm" onclick="openPlanModal()">＋ 新しい試験予定</button>
+            </span>
+            <div class="pill-list" id="plannerList"></div>
+          </div>
+        </div>
+        <div id="plannerContent"></div>
+      </section>
+
+      <!-- ページ4：部活予定（週間） -->
+      <section class="page-section" id="page-club">
+        <div class="week-nav-card">
+          <div class="week-nav-top">
+            <div class="week-controls">
+              <button class="btn-week" onclick="changeClubWeek(-1)">◀ 前の週</button>
+              <button class="btn-week" onclick="goCurrentWeek()">今週</button>
+            </div>
+            <div class="week-range-title" id="clubWeekRange"></div>
+            <div class="week-controls">
+              <button class="btn-week" onclick="changeClubWeek(1)">次の週 ▶</button>
+            </div>
+          </div>
+          <div class="week-actions-bar">
+            <span style="font-size:0.8rem; color:#9a3412;">各予定の「📋」から他の曜日にコピーできます</span>
+            <div class="week-controls">
+              <button class="btn-sm btn-week" onclick="copyWeekScheduleText()">📤 文字コピー</button>
+              <button class="btn-sm btn-week" onclick="copyFromPreviousWeek()">📋 前の週からコピー</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="clubSummaryGrid"></div>
+        <div class="week-grid" id="clubWeekGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- モーダル1：定期試験 -->
+  <div class="modal-overlay" id="examModalOverlay">
+    <div class="modal">
+      <h2 id="examModalTitle">定期試験を追加</h2>
+      <form id="examForm" onsubmit="handleSaveExam(event)">
+        <div class="form-group">
+          <label for="examInputYear">学年（例: 高１、高２）</label>
+          <input type="text" id="examInputYear" class="form-control" list="yearSuggestions" required placeholder="例: 高１">
+          <datalist id="yearSuggestions"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="examInputName">試験名（例: 前期中間試験、前期期末、後期中間、後期期末）</label>
+          <input type="text" id="examInputName" class="form-control" list="examSuggestions" required placeholder="例: 前期中間試験">
+          <datalist id="examSuggestions">
+            <option value="前期中間試験">
+            <option value="前期期末">
+            <option value="後期中間">
+            <option value="後期期末">
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label>科目ごとの点数（ない科目は右の「×」で削除できます）</label>
+          <div class="preset-btns">
+            <button type="button" class="btn-preset" onclick="applyExamPreset('高１')">📋 高１の科目をセット</button>
+            <button type="button" class="btn-preset" onclick="applyExamPreset('高２')">📋 高２の科目をセット</button>
+          </div>
+          <div class="subject-header-grid">
+            <span>科目名</span>
+            <span>点数(0-100)</span>
+            <span>平均(0-100)</span>
+            <span>倍率</span>
+            <span></span>
+          </div>
+          <div class="subject-inputs" id="examSubjectInputs"></div>
+          <button type="button" class="btn-add-row" onclick="addExamSubjectRow()">＋ 科目を増やす</button>
+        </div>
+
+        <div class="form-group">
+          <label for="examInputMemo">メモ・振り返り（任意）</label>
+          <textarea id="examInputMemo" class="form-control" rows="2" placeholder="例: クラス順位、振り返りなど"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeExamModal()">キャンセル</button>
+          <button type="submit" class="btn-save">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル2：評定 -->
+  <div class="modal-overlay" id="ratingModalOverlay">
+    <div class="modal">
+      <h2 id="ratingModalTitle">評定を追加</h2>
+      <form id="ratingForm" onsubmit="handleSaveRating(event)">
+        <div class="form-group">
+          <label for="ratingInputYear">学年（例: 高１、高２）</label>
+          <input type="text" id="ratingInputYear" class="form-control" list="yearSuggestions" required placeholder="例: 高１">
+        </div>
+
+        <div class="form-group">
+          <label for="ratingInputTerm">学期・種別（例: 前期評定、後期（学年末）評定）</label>
+          <input type="text" id="ratingInputTerm" class="form-control" list="ratingTermSuggestions" required placeholder="例: 前期評定">
+          <datalist id="ratingTermSuggestions">
+            <option value="前期評定">
+            <option value="後期（学年末）評定">
+            <option value="1学期評定">
+            <option value="2学期評定">
+            <option value="学年末評定">
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label>科目ごとの5段階評定</label>
+          <div class="preset-btns">
+            <button type="button" class="btn-preset" onclick="applyRatingPreset('高１')">📋 高１の評定科目をセット</button>
+            <button type="button" class="btn-preset" onclick="applyRatingPreset('高２')">📋 高２の評定科目をセット</button>
+          </div>
+          <div class="rating-header-grid">
+            <span>科目名</span>
+            <span>評定 (1〜5)</span>
+            <span></span>
+          </div>
+          <div class="subject-inputs" id="ratingSubjectInputs"></div>
+          <button type="button" class="btn-add-row" onclick="addRatingSubjectRow()">＋ 科目を増やす</button>
+        </div>
+
+        <div class="form-group">
+          <label for="ratingInputMemo">メモ・振り返り（任意）</label>
+          <textarea id="ratingInputMemo" class="form-control" rows="2" placeholder="例: 次の学期は数学を5に上げる！"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeRatingModal()">キャンセル</button>
+          <button type="submit" class="btn-save" style="background:var(--secondary);">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル3：試験予定（親枠） -->
+  <div class="modal-overlay" id="planModalOverlay">
+    <div class="modal">
+      <h2 id="planModalTitle">新しい試験予定を作成</h2>
+      <form id="planForm" onsubmit="handleSavePlan(event)">
+        <div class="form-group">
+          <label for="planInputName">試験名（例: 高２ 後期期末）</label>
+          <input type="text" id="planInputName" class="form-control" required placeholder="例: 高２ 後期期末">
+        </div>
+        <div class="form-group">
+          <label for="planInputDate">試験開始日（任意・入れるとカウントダウンが出ます）</label>
+          <input type="date" id="planInputDate" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closePlanModal()">キャンセル</button>
+          <button type="submit" class="btn-save" style="background:var(--teal);">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル4：日程・範囲・提出物アイテム -->
+  <div class="modal-overlay" id="itemModalOverlay">
+    <div class="modal">
+      <h2 id="itemModalTitle">項目を追加</h2>
+      <form id="itemForm" onsubmit="handleSaveItem(event)">
+        <div id="itemFormFields"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeItemModal()">キャンセル</button>
+          <button type="submit" class="btn-save" style="background:var(--teal);">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル5：部活予定の追加・編集 -->
+  <div class="modal-overlay" id="clubModalOverlay">
+    <div class="modal">
+      <h2 id="clubModalTitle">部活の予定を追加</h2>
+      <form id="clubForm" onsubmit="handleSaveClub(event)">
+        <div class="form-group">
+          <label for="clubInputDate">日付</label>
+          <input type="date" id="clubInputDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="clubInputType">予定の種類</label>
+          <select id="clubInputType" class="form-control" onchange="handleClubTypeChange()">
+            <option value="practice">練習</option>
+            <option value="match">試合・大会</option>
+            <option value="off">OFF（休み）</option>
+            <option value="other">その他（ミーティング等）</option>
+          </select>
+        </div>
+        <div class="form-group" id="clubTimeGroup">
+          <label>活動時間（何時から何時まで）</label>
+          <div class="time-row">
+            <input type="time" id="clubInputStart" class="form-control">
+            <span style="font-weight:700; color:var(--muted);">〜</span>
+            <input type="time" id="clubInputEnd" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="clubInputTitle">予定名・内容</label>
+          <input type="text" id="clubInputTitle" class="form-control" list="clubTitleSuggestions" required placeholder="例: 通常練習 / 練習試合 / OFF（休み）">
+          <datalist id="clubTitleSuggestions">
+            <option value="通常練習">
+            <option value="朝練">
+            <option value="午後練習">
+            <option value="練習試合">
+            <option value="公式戦・大会">
+            <option value="OFF（休み）">
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label for="clubInputNote">場所・持ち物メモ（任意）</label>
+          <input type="text" id="clubInputNote" class="form-control" placeholder="例: 第1体育館 / 弁当・ユニフォーム持参">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeClubModal()">キャンセル</button>
+          <button type="submit" class="btn-save" style="background:var(--orange);">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル6：部活予定を他の日にコピー -->
+  <div class="modal-overlay" id="clubCopyModalOverlay">
+    <div class="modal">
+      <h2>📋 この予定を他の日にコピー</h2>
+      <form onsubmit="handleConfirmCopyClub(event)">
+        <div class="copy-preview" id="copyPreviewBox"></div>
+        <div class="form-group">
+          <label>今週のコピー先を選ぶ（複数チェックできます）</label>
+          <div class="copy-days-grid" id="copyDaysGrid"></div>
+        </div>
+        <div class="form-group">
+          <label for="copyExtraDate">別の日付にもコピーしたい場合（任意）</label>
+          <input type="date" id="copyExtraDate" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="closeCopyClubModal()">キャンセル</button>
+          <button type="submit" class="btn-save" style="background:var(--orange);">コピーして追加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル7：データ移行（パソコン ⇄ 携帯） -->
+  <div class="modal-overlay" id="transferModalOverlay">
+    <div class="modal">
+      <h2>💾 データ移行・バックアップ</h2>
+
+      <div class="transfer-box">
+        <h3>📤 ① 今の端末のデータを送る（書き出し）</h3>
+        <p class="transfer-desc">パソコンで入力したデータを下のボタンでコピーして、LINEやメールで携帯に送ってください。</p>
+        <textarea id="exportDataOutput" class="transfer-textarea" rows="3" readonly onclick="this.select()"></textarea>
+        <div class="detail-actions">
+          <button type="button" class="btn-sm btn-save" onclick="copyExportData()">📋 データをコピー</button>
+          <button type="button" class="btn-sm btn-edit" onclick="downloadExportFile()">📄 ファイルで保存(.json)</button>
+        </div>
+      </div>
+
+      <div class="transfer-box" style="margin-bottom:0;">
+        <h3>📥 ② 送ったデータをこの端末に読み込む</h3>
+        <p class="transfer-desc">別の端末から送ったデータ文字を下に貼り付けて「読み込む」を押してください。（※この端末のデータは上書きされます）</p>
+        <textarea id="importDataInput" class="transfer-textarea" rows="3" placeholder='ここにコピーしたデータ（{"exams":...}）を貼り付け'></textarea>
+        <button type="button" class="btn-sm btn-teal-sm" style="padding:8px 14px;" onclick="handleImportData()">📥 データを読み込む</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeTransferModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 🔒 パスコード設定（お好きな数字に変更してください）
+    // ==========================================
+    const PASSCODE = "0907"; // ← ここを好きな数字（4桁や6桁など）に書き換えてください
+
+    const STORAGE_KEY = 'my_grade_dashboard_complete_v2';
+    const PREV_STORAGE_KEY = 'my_grade_dashboard_complete_v1';
+    const UNLOCK_KEY = 'my_grade_dashboard_unlocked_v1';
+
+    let enteredCode = "";
+    let isLocked = true;
+    let isChecking = false;
+
+    function getPassHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+      }
+      return String(h) + "_" + str.length;
+    }
+
+    function renderLockDots(isError = false) {
+      const container = document.getElementById("lockDots");
+      container.innerHTML = "";
+      for (let i = 0; i < PASSCODE.length; i++) {
+        const dot = document.createElement("div");
+        dot.className = "lock-dot";
+        if (i < enteredCode.length) dot.classList.add("filled");
+        if (isError) dot.classList.add("error");
+        container.appendChild(dot);
+      }
+    }
+
+    function pressKey(num) {
+      if (!isLocked || isChecking) return;
+      if (enteredCode.length >= PASSCODE.length) return;
+      document.getElementById("lockError").textContent = "";
+      enteredCode += num;
+      renderLockDots();
+      if (enteredCode.length === PASSCODE.length) {
+        isChecking = true;
+        setTimeout(verifyPasscode, 120);
+      }
+    }
+
+    function deleteKey() {
+      if (!isLocked || isChecking) return;
+      enteredCode = enteredCode.slice(0, -1);
+      document.getElementById("lockError").textContent = "";
+      renderLockDots();
+    }
+
+    function clearKeys() {
+      if (!isLocked || isChecking) return;
+      enteredCode = "";
+      document.getElementById("lockError").textContent = "";
+      renderLockDots();
+    }
+
+    function verifyPasscode() {
+      if (enteredCode === PASSCODE) {
+        localStorage.setItem(UNLOCK_KEY, getPassHash(PASSCODE));
+        unlockApp();
+      } else {
+        renderLockDots(true);
+        document.getElementById("lockError").textContent = "パスコードが違います";
+        const dots = document.getElementById("lockDots");
+        dots.classList.remove("shake");
+        void dots.offsetWidth;
+        dots.classList.add("shake");
+        setTimeout(() => {
+          enteredCode = "";
+          isChecking = false;
+          renderLockDots();
+        }, 450);
+      }
+    }
+
+    function unlockApp() {
+      isLocked = false;
+      isChecking = false;
+      enteredCode = "";
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appContent").classList.remove("hidden");
+      loadAndRenderData();
+    }
+
+    function lockApp() {
+      localStorage.removeItem(UNLOCK_KEY);
+      isLocked = true;
+      isChecking = false;
+      enteredCode = "";
+      document.getElementById("lockError").textContent = "";
+      renderLockDots();
+      document.getElementById("appContent").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!isLocked) return;
+      if (e.key >= "0" && e.key <= "9") pressKey(e.key);
+      else if (e.key === "Backspace") deleteKey();
+      else if (e.key === "Escape") clearKeys();
+    });
+
+    // ==========================================
+    // 🗓️ 日付ヘルパー（ローカル時間ベース）
+    // ==========================================
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMondayOfDate(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    // ==========================================
+    // 📚 プリセット & 初期データ
+    // ==========================================
+    const DOUBLE_SCORE_SUBJECTS = new Set(["現国・言文", "論国・文国"]);
+
+    const EXAM_SUBJECT_PRESETS = {
+      "高１": [
+        "現国・言文", "数I・A①", "数I・A②", "歴史", "地理",
+        "化学", "生物", "物理", "保健", "英コミュ", "論表", "家庭科"
+      ],
+      "高２": [
+        "論国・文国", "古典", "数II・C①", "数II・C②", "日本史", "公共",
+        "化学", "生物", "保健", "英コミュ", "論表", "情報", "MESE"
+      ]
+    };
+
+    const RATING_SUBJECT_PRESETS = {
+      "高１": [
+        "現代の国語", "言語文化", "数学I", "数学A", "歴史総合", "地理総合",
+        "化学基礎", "生物基礎", "物理基礎", "体育", "保健", "音楽I",
+        "英コミュI", "論表I", "家庭基礎"
+      ],
+      "高２": [
+        "論理国語", "文学国語", "古典探究", "数学II", "数学C", "日本史探究", "公共",
+        "化学探究", "生物探究", "体育", "保健", "英コミュII", "論表II", "情報I", "MESE講座"
+      ]
+    };
+
+    function createDefaultClubData() {
+      const mon = getMondayOfDate(new Date());
+      const data = {};
+      data[formatDateYMD(addDays(mon, 0))] = [
+        { type: "practice", start: "16:00", end: "18:30", title: "通常練習（サンプル）", note: "「📋」を押すと他の曜日にも簡単にコピーできます" }
+      ];
+      data[formatDateYMD(addDays(mon, 1))] = [
+        { type: "practice", start: "16:00", end: "18:30", title: "通常練習（サンプル）", note: "" }
+      ];
+      data[formatDateYMD(addDays(mon, 2))] = [
+        { type: "off", start: "", end: "", title: "OFF（休み）", note: "水曜オフ" }
+      ];
+      data[formatDateYMD(addDays(mon, 3))] = [
+        { type: "practice", start: "16:00", end: "18:30", title: "通常練習（サンプル）", note: "" }
+      ];
+      data[formatDateYMD(addDays(mon, 4))] = [
+        { type: "practice", start: "16:00", end: "18:30", title: "通常練習（サンプル）", note: "" }
+      ];
+      data[formatDateYMD(addDays(mon, 5))] = [
+        { type: "practice", start: "09:00", end: "12:30", title: "午前練習（サンプル）", note: "" }
+      ];
+      data[formatDateYMD(addDays(mon, 6))] = [
+        { type: "match", start: "08:30", end: "16:00", title: "練習試合（サンプル）", note: "弁当・ユニフォーム持参" }
+      ];
+      return data;
+    }
+
+    const DEFAULT_DATA = {
+      exams: {
+        "高１": {
+          "前期中間試験": {
+            memo: "クラス順位: 15位 / 学年順位: 184位（平均点: 60.7 / クラス平均との比較表示）",
+            subjects: [
+              { name: "現国・言文", score: 54, avg: 47.8, weight: 2 },
+              { name: "数I・A①", score: 68, avg: 64.7, weight: 1 },
+              { name: "数I・A②", score: 53, avg: 43.3, weight: 1 },
+              { name: "歴史", score: 98, avg: 86.6, weight: 1 },
+              { name: "地理", score: 58, avg: 45.4, weight: 1 },
+              { name: "化学", score: 81, avg: 66.1, weight: 1 },
+              { name: "生物", score: 56, avg: 59.2, weight: 1 },
+              { name: "物理", score: 39, avg: 36.3, weight: 1 },
+              { name: "英コミュ", score: 52, avg: 52.4, weight: 1 },
+              { name: "論表", score: 60, avg: 55.8, weight: 1 },
+              { name: "家庭科", score: 55, avg: 62.8, weight: 1 }
+            ]
+          },
+          "前期期末": {
+            memo: "クラス順位: 14位 / 学年順位: 172位（平均点: 58.8 / クラス平均との比較表示）",
+            subjects: [
+              { name: "現国・言文", score: 50, avg: 55.7, weight: 2 },
+              { name: "数I・A①", score: 54, avg: 39.2, weight: 1 },
+              { name: "数I・A②", score: 66, avg: 64.8, weight: 1 },
+              { name: "歴史", score: 87, avg: 68.4, weight: 1 },
+              { name: "地理", score: 58, avg: 43.1, weight: 1 },
+              { name: "化学", score: 55, avg: 48.4, weight: 1 },
+              { name: "生物", score: 60, avg: 53.8, weight: 1 },
+              { name: "物理", score: 59, avg: 48.6, weight: 1 },
+              { name: "保健", score: 44, avg: 63.2, weight: 1 },
+              { name: "英コミュ", score: 62, avg: 54.8, weight: 1 },
+              { name: "論表", score: 60, avg: 50.0, weight: 1 },
+              { name: "家庭科", score: 60, avg: 62.4, weight: 1 }
+            ]
+          },
+          "後期中間": {
+            memo: "クラス順位: 5位 / 学年順位: 76位（平均点: 62.4 / クラス平均との比較表示）",
+            subjects: [
+              { name: "現国・言文", score: 61, avg: 47.2, weight: 2 },
+              { name: "数I・A①", score: 82, avg: 51.8, weight: 1 },
+              { name: "数I・A②", score: 86, avg: 48.6, weight: 1 },
+              { name: "歴史", score: 75, avg: 62.7, weight: 1 },
+              { name: "地理", score: 40, avg: 48.1, weight: 1 },
+              { name: "化学", score: 50, avg: 33.5, weight: 1 },
+              { name: "生物", score: 76, avg: 51.5, weight: 1 },
+              { name: "物理", score: 41, avg: 30.8, weight: 1 },
+              { name: "英コミュ", score: 46, avg: 40.3, weight: 1 },
+              { name: "論表", score: 67, avg: 60.0, weight: 1 },
+              { name: "家庭科", score: 64, avg: 58.3, weight: 1 }
+            ]
+          },
+          "後期期末": {
+            memo: "クラス順位: 5位 / 学年順位: 78位（合計919点・平均70.7点の大幅アップ！）",
+            subjects: [
+              { name: "現国・言文", score: 57, avg: 49.6, weight: 2 },
+              { name: "数I・A①", score: 82, avg: 42.7, weight: 1 },
+              { name: "数I・A②", score: 39, avg: 15.4, weight: 1 },
+              { name: "歴史", score: 90, avg: 66.1, weight: 1 },
+              { name: "地理", score: 72, avg: 62.6, weight: 1 },
+              { name: "化学", score: 80, avg: 49.4, weight: 1 },
+              { name: "生物", score: 79, avg: 66.9, weight: 1 },
+              { name: "物理", score: 46, avg: 37.2, weight: 1 },
+              { name: "保健", score: 83, avg: 71.1, weight: 1 },
+              { name: "英コミュ", score: 81, avg: 59.6, weight: 1 },
+              { name: "論表", score: 75, avg: 64.1, weight: 1 },
+              { name: "家庭科", score: 78, avg: 63.4, weight: 1 }
+            ]
+          }
+        },
+        "高２": {
+          "前期中間試験": {
+            memo: "クラス順位: 10位 / 学年順位: 138位（平均点: 60.9 / クラス平均との比較表示）",
+            subjects: [
+              { name: "論国・文国", score: 65, avg: 54.2, weight: 2 },
+              { name: "古典", score: 47, avg: 45.3, weight: 1 },
+              { name: "数II・C①", score: 68, avg: 51.4, weight: 1 },
+              { name: "数II・C②", score: 74, avg: 44.0, weight: 1 },
+              { name: "日本史", score: 68, avg: 50.7, weight: 1 },
+              { name: "公共", score: 82, avg: 63.5, weight: 1 },
+              { name: "化学", score: 43, avg: 36.6, weight: 1 },
+              { name: "生物", score: 52, avg: 60.0, weight: 1 },
+              { name: "英コミュ", score: 49, avg: 50.7, weight: 1 },
+              { name: "論表", score: 64, avg: 51.5, weight: 1 },
+              { name: "情報", score: 54, avg: 53.3, weight: 1 }
+            ]
+          },
+          "前期期末": {
+            memo: "クラス平均・順位は表が空欄のため素点のみ登録しています（保健・MESEあり）。",
+            subjects: [
+              { name: "論国・文国", score: 26, weight: 2 },
+              { name: "古典", score: 21, weight: 1 },
+              { name: "数II・C①", score: 59, weight: 1 },
+              { name: "数II・C②", score: 76, weight: 1 },
+              { name: "日本史", score: 43, weight: 1 },
+              { name: "公共", score: 66, weight: 1 },
+              { name: "化学", score: 64, weight: 1 },
+              { name: "生物", score: 72, weight: 1 },
+              { name: "保健", score: 69, weight: 1 },
+              { name: "英コミュ", score: 37, weight: 1 },
+              { name: "論表", score: 45, weight: 1 },
+              { name: "情報", score: 59, weight: 1 },
+              { name: "MESE", score: 60, weight: 1 }
+            ]
+          },
+          "後期中間": {
+            memo: "クラス順位: 9位 / 学年順位: 92位（平均点: 59.5 / 4枚目画像「中間試験」より）",
+            subjects: [
+              { name: "論国・文国", score: 44, avg: 49.0, weight: 2 },
+              { name: "古典", score: 37, avg: 38.6, weight: 1 },
+              { name: "数II・C①", score: 69, avg: 43.0, weight: 1 },
+              { name: "数II・C②", score: 72, avg: 40.1, weight: 1 },
+              { name: "日本史", score: 59, avg: 52.2, weight: 1 },
+              { name: "公共", score: 62, avg: 51.0, weight: 1 },
+              { name: "化学", score: 54, avg: 42.7, weight: 1 },
+              { name: "生物", score: 71, avg: 47.2, weight: 1 },
+              { name: "英コミュ", score: 71, avg: 59.1, weight: 1 },
+              { name: "論表", score: 73, avg: 56.4, weight: 1 },
+              { name: "情報", score: 58, avg: 53.7, weight: 1 }
+            ]
+          }
+        }
+      },
+      ratings: {
+        "高１": {
+          "後期（学年末）評定": {
+            memo: "サンプルデータです。「✏️ 編集」から実際の通知表の評定（1〜5）に書き換えてお使いください。",
+            subjects: [
+              { name: "現代の国語", score: 4 },
+              { name: "言語文化", score: 4 },
+              { name: "数学I", score: 4 },
+              { name: "数学A", score: 4 },
+              { name: "歴史総合", score: 5 },
+              { name: "地理総合", score: 4 },
+              { name: "化学基礎", score: 4 },
+              { name: "生物基礎", score: 4 },
+              { name: "物理基礎", score: 3 },
+              { name: "体育", score: 4 },
+              { name: "保健", score: 4 },
+              { name: "音楽I", score: 4 },
+              { name: "英コミュI", score: 4 },
+              { name: "論表I", score: 4 },
+              { name: "家庭基礎", score: 4 }
+            ]
+          }
+        },
+        "高２": {
+          "前期評定": {
+            memo: "サンプルデータです。提出物と期末試験を意識して次の評定アップを狙おう！",
+            subjects: [
+              { name: "論理国語", score: 3 },
+              { name: "文学国語", score: 3 },
+              { name: "古典探究", score: 3 },
+              { name: "数学II", score: 4 },
+              { name: "数学C", score: 5 },
+              { name: "日本史探究", score: 4 },
+              { name: "公共", score: 4 },
+              { name: "化学探究", score: 4 },
+              { name: "生物探究", score: 4 },
+              { name: "体育", score: 4 },
+              { name: "保健", score: 4 },
+              { name: "英コミュII", score: 3 },
+              { name: "論表II", score: 4 },
+              { name: "情報I", score: 4 },
+              { name: "MESE講座", score: 4 }
+            ]
+          }
+        }
+      },
+      plans: {
+        "高２ 後期期末": {
+          startDate: "",
+          schedules: [
+            { day: "1日目", period: "1限", subject: "論国・文国", note: "サンプル日程（編集・削除できます）" },
+            { day: "1日目", period: "2限", subject: "化学", note: "計算問題あり" },
+            { day: "2日目", period: "1限", subject: "数II・C①", note: "" },
+            { day: "2日目", period: "2限", subject: "英コミュ", note: "" }
+          ],
+          scopes: [
+            { subject: "論国・文国", range: "教科書 p.110〜145（サンプル）", content: "漢字20問＋文章読解＋記述" },
+            { subject: "数II・C①", range: "4STEP p.50〜75（サンプル）", content: "微分・積分、基本例題〜応用" },
+            { subject: "日本史", range: "プリント No.12〜18（サンプル）", content: "明治〜大正時代、資料問題あり" }
+          ],
+          tasks: [
+            { subject: "化学", title: "セミナー化学 p.40〜55（サンプル）", due: "試験当日", done: false },
+            { subject: "数II・C①", title: "4STEPノート提出（サンプル）", due: "試験最終日", done: true },
+            { subject: "論表", title: "ワークブック p.32〜41（サンプル）", due: "試験前日まで", done: false }
+          ]
+        }
+      }
+    };
+
+    let appData = {};
+    let currentTab = "exams";
+
+    let currentExamYear = "";
+    let currentExamName = "";
+    let editingExamTarget = null;
+
+    let currentRatingYear = "";
+    let currentRatingTerm = "";
+    let editingRatingTarget = null;
+
+    let currentPlanName = "";
+    let editingPlanTarget = null;
+    let itemModalState = { mode: "", editIndex: -1 };
+
+    let currentClubMonday = getMondayOfDate(new Date());
+    let editingClubTarget = null;
+    let copyingClubEvent = null;
+
+    function init() {
+      const savedUnlock = localStorage.getItem(UNLOCK_KEY);
+      if (savedUnlock === getPassHash(PASSCODE)) {
+        unlockApp();
+      } else {
+        renderLockDots();
+      }
+    }
+
+    function createFreshDefaultData() {
+      const fresh = structuredClone(DEFAULT_DATA);
+      fresh.club = createDefaultClubData();
+      return fresh;
+    }
+
+    function loadAndRenderData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appData = JSON.parse(saved);
+          if (!appData.exams) appData.exams = structuredClone(DEFAULT_DATA.exams);
+          if (!appData.ratings) appData.ratings = structuredClone(DEFAULT_DATA.ratings);
+          if (!appData.plans) appData.plans = structuredClone(DEFAULT_DATA.plans);
+          if (!appData.club) appData.club = createDefaultClubData();
+        } catch (e) {
+          appData = createFreshDefaultData();
+        }
+      } else {
+        const prev = localStorage.getItem(PREV_STORAGE_KEY);
+        if (prev) {
+          try {
+            const prevData = JSON.parse(prev);
+            appData = {
+              exams: prevData.exams || structuredClone(DEFAULT_DATA.exams),
+              ratings: prevData.ratings || structuredClone(DEFAULT_DATA.ratings),
+              plans: prevData.plans || structuredClone(DEFAULT_DATA.plans),
+              club: createDefaultClubData()
+            };
+          } catch (e) {
+            appData = createFreshDefaultData();
+          }
+        } else {
+          appData = createFreshDefaultData();
+        }
+        saveToStorage();
+      }
+
+      syncSelections();
+      renderAll();
+    }
+
+    function syncSelections() {
+      const examYears = Object.keys(appData.exams);
+      if (examYears.length > 0) {
+        if (!currentExamYear || !appData.exams[currentExamYear]) currentExamYear = examYears[0];
+        const recs = Object.keys(appData.exams[currentExamYear]);
+        if (!currentExamName || !appData.exams[currentExamYear][currentExamName]) {
+          currentExamName = recs.length > 0 ? recs[0] : "";
+        }
+      } else {
+        currentExamYear = "";
+        currentExamName = "";
+      }
+
+      const ratingYears = Object.keys(appData.ratings);
+      if (ratingYears.length > 0) {
+        if (!currentRatingYear || !appData.ratings[currentRatingYear]) currentRatingYear = ratingYears[0];
+        const terms = Object.keys(appData.ratings[currentRatingYear]);
+        if (!currentRatingTerm || !appData.ratings[currentRatingYear][currentRatingTerm]) {
+          currentRatingTerm = terms.length > 0 ? terms[0] : "";
+        }
+      } else {
+        currentRatingYear = "";
+        currentRatingTerm = "";
+      }
+
+      const planNames = Object.keys(appData.plans);
+      if (planNames.length > 0) {
+        if (!currentPlanName || !appData.plans[currentPlanName]) currentPlanName = planNames[0];
+      } else {
+        currentPlanName = "";
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function resetData() {
+      if (confirm("入力したデータをすべてリセットして、初期データに戻しますか？")) {
+        appData = createFreshDefaultData();
+        saveToStorage();
+        currentExamYear = "";
+        currentExamName = "";
+        currentRatingYear = "";
+        currentRatingTerm = "";
+        currentPlanName = "";
+        currentClubMonday = getMondayOfDate(new Date());
+        syncSelections();
+        renderAll();
+      }
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".page-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === `page-${tabName}`);
+      });
+
+      const addBtn = document.getElementById("headerAddBtn");
+      if (tabName === "exams") addBtn.textContent = "＋ 試験を追加";
+      else if (tabName === "ratings") addBtn.textContent = "＋ 評定を追加";
+      else if (tabName === "planner") addBtn.textContent = "＋ 試験予定を追加";
+      else addBtn.textContent = "＋ 部活予定を追加";
+    }
+
+    function handleHeaderAdd() {
+      if (currentTab === "exams") openExamModal();
+      else if (currentTab === "ratings") openRatingModal();
+      else if (currentTab === "planner") openPlanModal();
+      else openClubModal(formatDateYMD(new Date()));
+    }
+
+    function renderAll() {
+      renderExamsPage();
+      renderRatingsPage();
+      renderPlannerPage();
+      renderClubPage();
+    }
+
+    // ==========================================
+    // 💾 データ移行（エクスポート／インポート）
+    // ==========================================
+    function openTransferModal() {
+      document.getElementById("exportDataOutput").value = JSON.stringify(appData);
+      document.getElementById("importDataInput").value = "";
+      document.getElementById("transferModalOverlay").classList.add("open");
+    }
+
+    function closeTransferModal() {
+      document.getElementById("transferModalOverlay").classList.remove("open");
+    }
+
+    function copyExportData() {
+      const textarea = document.getElementById("exportDataOutput");
+      const text = textarea.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("データをコピーしました！LINEやメールで携帯に送って、携帯側の「データ移行」から読み込んでください。");
+        }).catch(() => {
+          textarea.select();
+          document.execCommand("copy");
+          alert("データをコピーしました！");
+        });
+      } else {
+        textarea.select();
+        document.execCommand("copy");
+        alert("データをコピーしました！");
+      }
+    }
+
+    function downloadExportFile() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `seiseki_backup_${formatDateYMD(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleImportData() {
+      const raw = document.getElementById("importDataInput").value.trim();
+      if (!raw) {
+        alert("データを貼り付けてください。");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || (!parsed.exams && !parsed.ratings && !parsed.plans && !parsed.club)) {
+          alert("データの形式が正しくありません。最初から最後まで全部コピーできているか確認してください。");
+          return;
+        }
+        if (!confirm("貼り付けたデータをこの端末に読み込みますか？（現在この端末に入っているデータは上書きされます）")) {
+          return;
+        }
+        appData = {
+          exams: parsed.exams || {},
+          ratings: parsed.ratings || {},
+          plans: parsed.plans || {},
+          club: parsed.club || {}
+        };
+        saveToStorage();
+        currentExamYear = "";
+        currentExamName = "";
+        currentRatingYear = "";
+        currentRatingTerm = "";
+        currentPlanName = "";
+        syncSelections();
+        renderAll();
+        closeTransferModal();
+        alert("データの読み込みが完了しました！");
+      } catch (e) {
+        alert("データの読み込みに失敗しました。文字が途中で切れていないか確認してください。");
+      }
+    }
+
+    // ==========================================
+    // 📊 ページ1：定期試験
+    // ==========================================
+    function renderExamsPage() {
+      const yearList = document.getElementById("examYearList");
+      const recList = document.getElementById("examRecordList");
+      const summaryGrid = document.getElementById("examSummaryGrid");
+      const detailCard = document.getElementById("examDetailCard");
+
+      yearList.innerHTML = "";
+      recList.innerHTML = "";
+
+      const years = Object.keys(appData.exams);
+      if (years.length === 0) {
+        yearList.innerHTML = `<span style="color:var(--muted); font-size:0.9rem;">データがありません。</span>`;
+        summaryGrid.innerHTML = "";
+        detailCard.innerHTML = `<div class="empty-state">表示する定期試験データがありません。「＋ 試験を追加」から登録できます。</div>`;
+        return;
+      }
+
+      years.forEach(year => {
+        const btn = document.createElement("button");
+        btn.className = `pill-btn ${year === currentExamYear ? 'active' : ''}`;
+        btn.textContent = year;
+        btn.onclick = () => {
+          currentExamYear = year;
+          const recs = Object.keys(appData.exams[year]);
+          currentExamName = recs.length > 0 ? recs[0] : "";
+          renderExamsPage();
+        };
+        yearList.appendChild(btn);
+      });
+
+      const records = Object.keys(appData.exams[currentExamYear] || {});
+      records.forEach(recName => {
+        const btn = document.createElement("button");
+        btn.className = `pill-btn ${recName === currentExamName ? 'active' : ''}`;
+        btn.textContent = recName;
+        btn.onclick = () => {
+          currentExamName = recName;
+          renderExamsPage();
+        };
+        recList.appendChild(btn);
+      });
+
+      const rec = appData.exams[currentExamYear]?.[currentExamName];
+      if (!rec) {
+        summaryGrid.innerHTML = "";
+        detailCard.innerHTML = `<div class="empty-state">表示する試験データがありません。</div>`;
+        return;
+      }
+
+      const subjects = rec.subjects || [];
+      let total = 0;
+      let totalMax = 0;
+      let maxSub = null;
+      let maxRawScore = -1;
+
+      subjects.forEach(s => {
+        const rawScore = Number(s.score);
+        const weight = Number(s.weight) || 1;
+        total += rawScore * weight;
+        totalMax += 100 * weight;
+        if (!maxSub || rawScore > maxRawScore) {
+          maxSub = s;
+          maxRawScore = rawScore;
+        }
+      });
+
+      const convertedAvg = totalMax > 0 ? (total / totalMax) * 100 : 0;
+      const bestWeight = maxSub ? (Number(maxSub.weight) || 1) : 1;
+      const bestSubText = maxSub
+        ? (bestWeight === 2 ? `素点${maxSub.score}点 (${maxSub.score * 2}/200点)` : `${maxSub.score}点`)
+        : '';
+
+      summaryGrid.innerHTML = `
+        <div class="summary-card">
+          <div class="summary-title">合計点（${totalMax / 100}枠分）</div>
+          <div class="summary-value">${total}<span style="font-size:1rem;">点</span></div>
+          <div class="summary-sub">${totalMax}点満点中</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">平均点（100点換算）</div>
+          <div class="summary-value">${convertedAvg.toFixed(1)}<span style="font-size:1rem;">点</span></div>
+          <div class="summary-sub">×2科目も考慮して算出</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">ベスト科目</div>
+          <div class="summary-value" style="font-size:1.35rem;">${maxSub ? escapeHtml(maxSub.name) : '-'}</div>
+          <div class="summary-sub">${bestSubText}</div>
+        </div>
+      `;
+
+      detailCard.innerHTML = "";
+      const headerDiv = document.createElement("div");
+      headerDiv.className = "detail-header";
+      headerDiv.innerHTML = `
+        <div class="detail-title-wrap">
+          <span class="detail-title">${escapeHtml(currentExamYear)} - ${escapeHtml(currentExamName)}</span>
+          <span class="badge badge-test">定期試験</span>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-sm btn-edit" onclick="openEditExamModal()">✏️ 編集</button>
+          <button class="btn-sm btn-delete" onclick="deleteCurrentExam()">🗑️ 削除</button>
+        </div>
+      `;
+      detailCard.appendChild(headerDiv);
+
+      if (rec.memo && rec.memo.trim() !== "") {
+        const memoDiv = document.createElement("div");
+        memoDiv.className = "memo-box";
+        memoDiv.innerHTML = `<strong>📝 メモ・成績記録</strong>`;
+        const memoText = document.createElement("span");
+        memoText.textContent = rec.memo;
+        memoDiv.appendChild(memoText);
+        detailCard.appendChild(memoDiv);
+      }
+
+      const listDiv = document.createElement("div");
+      listDiv.className = "subject-list";
+
+      subjects.forEach(s => {
+        const rawScore = Number(s.score);
+        const weight = Number(s.weight) || 1;
+        const calcScore = rawScore * weight;
+        const calcMax = 100 * weight;
+
+        const item = document.createElement("div");
+        item.className = "subject-item";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "subject-name";
+        nameEl.textContent = s.name;
+        if (weight === 2) {
+          const tag = document.createElement("span");
+          tag.className = "tag-2x";
+          tag.textContent = "×2倍";
+          nameEl.appendChild(tag);
+        }
+
+        const barContainer = document.createElement("div");
+        barContainer.className = "bar-container";
+        const barFill = document.createElement("div");
+        const widthPercent = Math.min(100, Math.max(0, rawScore));
+        let barClass = "bar-fill";
+        if (rawScore >= 85) barClass += " high";
+        else if (rawScore < 60) barClass += " low";
+        barFill.className = barClass;
+        barFill.style.width = `${widthPercent}%`;
+        barContainer.appendChild(barFill);
+
+        const scoreEl = document.createElement("div");
+        scoreEl.className = "score-display";
+        let avgPart = "";
+        if (s.avg !== undefined && s.avg !== null && s.avg !== "") {
+          const calcAvg = Math.round(Number(s.avg) * weight * 10) / 10;
+          const calcDiff = Math.round((calcScore - calcAvg) * 10) / 10;
+          const sign = calcDiff > 0 ? "+" : "";
+          const cls = calcDiff > 0 ? "diff-plus" : (calcDiff < 0 ? "diff-minus" : "diff-neutral");
+          avgPart = `<span class="${cls}">平均${calcAvg} (${sign}${calcDiff})</span>`;
+        }
+
+        if (weight === 2) {
+          const subInfo = avgPart ? `素点${rawScore} ×2｜${avgPart}` : `素点${rawScore} ×2`;
+          scoreEl.innerHTML = `${calcScore}点<span class="score-max-sub">/${calcMax}</span> <span class="score-diff diff-neutral">${subInfo}</span>`;
+        } else {
+          const subHtml = avgPart ? `<span class="score-diff">${avgPart}</span>` : "";
+          scoreEl.innerHTML = `${calcScore}点 ${subHtml}`;
+        }
+
+        item.appendChild(nameEl);
+        item.appendChild(barContainer);
+        item.appendChild(scoreEl);
+        listDiv.appendChild(item);
+      });
+
+      detailCard.appendChild(listDiv);
+    }
+
+    function updateYearSuggestions() {
+      const datalist = document.getElementById("yearSuggestions");
+      datalist.innerHTML = "";
+      const candidates = new Set(["高１", "高２", "高３", ...Object.keys(appData.exams), ...Object.keys(appData.ratings)]);
+      candidates.forEach(y => {
+        const opt = document.createElement("option");
+        opt.value = y;
+        datalist.appendChild(opt);
+      });
+    }
+
+    function openExamModal() {
+      editingExamTarget = null;
+      document.getElementById("examModalTitle").textContent = "定期試験を追加";
+      document.getElementById("examForm").reset();
+      const targetYear = currentExamYear || "高１";
+      document.getElementById("examInputYear").value = targetYear;
+      updateYearSuggestions();
+      applyExamPreset(EXAM_SUBJECT_PRESETS[targetYear] ? targetYear : "高１", false);
+      document.getElementById("examModalOverlay").classList.add("open");
+    }
+
+    function openEditExamModal() {
+      const rec = appData.exams[currentExamYear]?.[currentExamName];
+      if (!rec) return;
+      editingExamTarget = { year: currentExamYear, name: currentExamName };
+
+      document.getElementById("examModalTitle").textContent = "定期試験を編集";
+      document.getElementById("examInputYear").value = currentExamYear;
+      document.getElementById("examInputName").value = currentExamName;
+      document.getElementById("examInputMemo").value = rec.memo || "";
+      updateYearSuggestions();
+
+      const container = document.getElementById("examSubjectInputs");
+      container.innerHTML = "";
+      rec.subjects.forEach(s => {
+        const w = s.weight || (DOUBLE_SCORE_SUBJECTS.has(s.name) ? 2 : 1);
+        addExamSubjectRow(s.name, s.score, s.avg ?? "", w);
+      });
+      document.getElementById("examModalOverlay").classList.add("open");
+    }
+
+    function closeExamModal() { document.getElementById("examModalOverlay").classList.remove("open"); }
+
+    function applyExamPreset(gradeKey, askConfirm = true) {
+      const list = EXAM_SUBJECT_PRESETS[gradeKey];
+      if (!list) return;
+      const container = document.getElementById("examSubjectInputs");
+      const hasContent = Array.from(container.querySelectorAll(".score-input")).some(el => el.value !== "");
+      if (askConfirm && hasContent) {
+        if (!confirm(`入力中の科目を「${gradeKey}」の科目リストに入れ替えますか？`)) return;
+      }
+      container.innerHTML = "";
+      list.forEach(sub => addExamSubjectRow(sub, "", "", DOUBLE_SCORE_SUBJECTS.has(sub) ? 2 : 1));
+      if (askConfirm) document.getElementById("examInputYear").value = gradeKey;
+    }
+
+    function addExamSubjectRow(name = "", score = "", avg = "", weight = 1) {
+      const container = document.getElementById("examSubjectInputs");
+      const row = document.createElement("div");
+      row.className = "subject-row";
+      const weightNum = Number(weight) === 2 ? 2 : 1;
+      row.innerHTML = `
+        <input type="text" class="form-control sub-name-input" placeholder="科目名" value="${escapeHtml(name)}" required>
+        <input type="number" class="form-control score-input" placeholder="0-100" value="${score}" min="0" max="100" required>
+        <input type="number" class="form-control avg-input" placeholder="平均" value="${avg}" min="0" max="100" step="0.1">
+        <select class="form-control weight-input">
+          <option value="1" ${weightNum === 1 ? 'selected' : ''}>×1 (100点)</option>
+          <option value="2" ${weightNum === 2 ? 'selected' : ''}>×2 (200点)</option>
+        </select>
+        <button type="button" class="btn-remove-row" onclick="this.parentElement.remove()" title="削除">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function handleSaveExam(e) {
+      e.preventDefault();
+      const year = document.getElementById("examInputYear").value.trim();
+      const name = document.getElementById("examInputName").value.trim();
+      const memo = document.getElementById("examInputMemo").value.trim();
+
+      const subjects = [];
+      document.querySelectorAll("#examSubjectInputs .subject-row").forEach(row => {
+        const subName = row.querySelector(".sub-name-input").value.trim();
+        const score = Number(row.querySelector(".score-input").value);
+        const avgVal = row.querySelector(".avg-input").value;
+        const weight = Number(row.querySelector(".weight-input").value) || 1;
+        if (subName) {
+          const obj = { name: subName, score, weight };
+          if (avgVal !== "") obj.avg = Number(avgVal);
+          subjects.push(obj);
+        }
+      });
+
+      if (subjects.length === 0) {
+        alert("科目を1つ以上入力してください。");
+        return;
+      }
+
+      if (editingExamTarget && (editingExamTarget.year !== year || editingExamTarget.name !== name)) {
+        delete appData.exams[editingExamTarget.year][editingExamTarget.name];
+        if (Object.keys(appData.exams[editingExamTarget.year]).length === 0) {
+          delete appData.exams[editingExamTarget.year];
+        }
+      }
+
+      if (!appData.exams[year]) appData.exams[year] = {};
+      appData.exams[year][name] = { memo, subjects };
+      saveToStorage();
+      currentExamYear = year;
+      currentExamName = name;
+      closeExamModal();
+      renderExamsPage();
+    }
+
+    function deleteCurrentExam() {
+      if (!confirm(`「${currentExamYear} - ${currentExamName}」の試験データを削除しますか？`)) return;
+      delete appData.exams[currentExamYear][currentExamName];
+      if (Object.keys(appData.exams[currentExamYear]).length === 0) {
+        delete appData.exams[currentExamYear];
+      }
+      saveToStorage();
+      syncSelections();
+      renderExamsPage();
+    }
+
+    // ==========================================
+    // ⭐ ページ2：評定（通知表）
+    // ==========================================
+    function renderRatingsPage() {
+      const banner = document.getElementById("overallRatingBanner");
+      const yearList = document.getElementById("ratingYearList");
+      const termList = document.getElementById("ratingTermList");
+      const summaryGrid = document.getElementById("ratingSummaryGrid");
+      const detailCard = document.getElementById("ratingDetailCard");
+
+      let grandSum = 0;
+      let grandCount = 0;
+      Object.values(appData.ratings).forEach(yearObj => {
+        Object.values(yearObj).forEach(rec => {
+          (rec.subjects || []).forEach(s => {
+            grandSum += Number(s.score);
+            grandCount++;
+          });
+        });
+      });
+
+      const grandAvg = grandCount > 0 ? (grandSum / grandCount).toFixed(2) : "-";
+      banner.innerHTML = `
+        <div>
+          <div class="overall-banner-title">🎓 登録済み全学期の通算評定平均</div>
+          <div class="overall-banner-sub">全${grandCount}科目分の平均（進路・推薦の目安に）</div>
+        </div>
+        <div class="overall-banner-val">${grandAvg}</div>
+      `;
+
+      yearList.innerHTML = "";
+      termList.innerHTML = "";
+
+      const years = Object.keys(appData.ratings);
+      if (years.length === 0) {
+        yearList.innerHTML = `<span style="color:var(--muted); font-size:0.9rem;">評定データがありません。</span>`;
+        summaryGrid.innerHTML = "";
+        detailCard.innerHTML = `<div class="empty-state">表示する評定データがありません。「＋ 評定を追加」から登録できます。</div>`;
+        return;
+      }
+
+      years.forEach(year => {
+        const btn = document.createElement("button");
+        btn.className = `pill-btn rating-pill ${year === currentRatingYear ? 'active' : ''}`;
+        btn.textContent = year;
+        btn.onclick = () => {
+          currentRatingYear = year;
+          const terms = Object.keys(appData.ratings[year]);
+          currentRatingTerm = terms.length > 0 ? terms[0] : "";
+          renderRatingsPage();
+        };
+        yearList.appendChild(btn);
+      });
+
+      const terms = Object.keys(appData.ratings[currentRatingYear] || {});
+      terms.forEach(term => {
+        const btn = document.createElement("button");
+        btn.className = `pill-btn rating-pill ${term === currentRatingTerm ? 'active' : ''}`;
+        btn.textContent = term;
+        btn.onclick = () => {
+          currentRatingTerm = term;
+          renderRatingsPage();
+        };
+        termList.appendChild(btn);
+      });
+
+      const rec = appData.ratings[currentRatingYear]?.[currentRatingTerm];
+      if (!rec) {
+        summaryGrid.innerHTML = "";
+        detailCard.innerHTML = `<div class="empty-state">評定データがありません。</div>`;
+        return;
+      }
+
+      const subjects = rec.subjects || [];
+      let total = 0;
+      let count5 = 0;
+      let count4plus = 0;
+
+      subjects.forEach(s => {
+        const sc = Number(s.score);
+        total += sc;
+        if (sc === 5) count5++;
+        if (sc >= 4) count4plus++;
+      });
+
+      const avg = subjects.length > 0 ? (total / subjects.length) : 0;
+
+      summaryGrid.innerHTML = `
+        <div class="summary-card">
+          <div class="summary-title">評定平均（${subjects.length}科目）</div>
+          <div class="summary-value grade-color">${avg.toFixed(2)}</div>
+          <div class="summary-sub">5段階評価</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">評定合計</div>
+          <div class="summary-value grade-color">${total}<span style="font-size:1rem;">点</span></div>
+          <div class="summary-sub">${subjects.length * 5}点満点中</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">評定「4・5」の数</div>
+          <div class="summary-value grade-color">${count4plus}<span style="font-size:1rem;">個</span></div>
+          <div class="summary-sub">うち評定「5」は ${count5}個</div>
+        </div>
+      `;
+
+      detailCard.innerHTML = "";
+      const headerDiv = document.createElement("div");
+      headerDiv.className = "detail-header";
+      headerDiv.innerHTML = `
+        <div class="detail-title-wrap">
+          <span class="detail-title">${escapeHtml(currentRatingYear)} - ${escapeHtml(currentRatingTerm)}</span>
+          <span class="badge badge-grade">通知表（5段階）</span>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-sm btn-edit" onclick="openEditRatingModal()">✏️ 編集</button>
+          <button class="btn-sm btn-delete" onclick="deleteCurrentRating()">🗑️ 削除</button>
+        </div>
+      `;
+      detailCard.appendChild(headerDiv);
+
+      if (rec.memo && rec.memo.trim() !== "") {
+        const memoDiv = document.createElement("div");
+        memoDiv.className = "memo-box";
+        memoDiv.innerHTML = `<strong>📝 メモ・振り返り</strong>`;
+        const memoText = document.createElement("span");
+        memoText.textContent = rec.memo;
+        memoDiv.appendChild(memoText);
+        detailCard.appendChild(memoDiv);
+      }
+
+      const listDiv = document.createElement("div");
+      listDiv.className = "subject-list";
+
+      subjects.forEach(s => {
+        const score = Number(s.score);
+        const item = document.createElement("div");
+        item.className = "subject-item";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "subject-name";
+        nameEl.textContent = s.name;
+
+        const barContainer = document.createElement("div");
+        barContainer.className = "bar-container";
+        const barFill = document.createElement("div");
+        const widthPercent = Math.min(100, Math.max(0, (score / 5) * 100));
+        let barClass = "bar-fill grade-bar";
+        if (score === 5) barClass = "bar-fill grade-bar-5";
+        else if (score <= 2) barClass = "bar-fill grade-bar-low";
+        barFill.className = barClass;
+        barFill.style.width = `${widthPercent}%`;
+        barContainer.appendChild(barFill);
+
+        const scoreEl = document.createElement("div");
+        scoreEl.className = "score-display";
+        scoreEl.innerHTML = `${score} <span style="font-size:0.8rem; color:var(--warning);">${"★".repeat(score)}${"☆".repeat(Math.max(0, 5 - score))}</span>`;
+
+        item.appendChild(nameEl);
+        item.appendChild(barContainer);
+        item.appendChild(scoreEl);
+        listDiv.appendChild(item);
+      });
+
+      detailCard.appendChild(listDiv);
+    }
+
+    function openRatingModal() {
+      editingRatingTarget = null;
+      document.getElementById("ratingModalTitle").textContent = "評定を追加";
+      document.getElementById("ratingForm").reset();
+      const targetYear = currentRatingYear || "高２";
+      document.getElementById("ratingInputYear").value = targetYear;
+      updateYearSuggestions();
+      applyRatingPreset(RATING_SUBJECT_PRESETS[targetYear] ? targetYear : "高２", false);
+      document.getElementById("ratingModalOverlay").classList.add("open");
+    }
+
+    function openEditRatingModal() {
+      const rec = appData.ratings[currentRatingYear]?.[currentRatingTerm];
+      if (!rec) return;
+      editingRatingTarget = { year: currentRatingYear, term: currentRatingTerm };
+
+      document.getElementById("ratingModalTitle").textContent = "評定を編集";
+      document.getElementById("ratingInputYear").value = currentRatingYear;
+      document.getElementById("ratingInputTerm").value = currentRatingTerm;
+      document.getElementById("ratingInputMemo").value = rec.memo || "";
+      updateYearSuggestions();
+
+      const container = document.getElementById("ratingSubjectInputs");
+      container.innerHTML = "";
+      rec.subjects.forEach(s => addRatingSubjectRow(s.name, s.score));
+      document.getElementById("ratingModalOverlay").classList.add("open");
+    }
+
+    function closeRatingModal() { document.getElementById("ratingModalOverlay").classList.remove("open"); }
+
+    function applyRatingPreset(gradeKey, askConfirm = true) {
+      const list = RATING_SUBJECT_PRESETS[gradeKey];
+      if (!list) return;
+      const container = document.getElementById("ratingSubjectInputs");
+      if (askConfirm && container.children.length > 0) {
+        if (!confirm(`入力中の科目を「${gradeKey}」の評定科目リストに入れ替えますか？`)) return;
+      }
+      container.innerHTML = "";
+      list.forEach(sub => addRatingSubjectRow(sub, 4));
+      if (askConfirm) document.getElementById("ratingInputYear").value = gradeKey;
+    }
+
+    function addRatingSubjectRow(name = "", score = 4) {
+      const container = document.getElementById("ratingSubjectInputs");
+      const row = document.createElement("div");
+      row.className = "rating-row";
+      const val = Number(score) || 4;
+      row.innerHTML = `
+        <input type="text" class="form-control sub-name-input" placeholder="科目名" value="${escapeHtml(name)}" required>
+        <select class="form-control rating-score-input">
+          <option value="5" ${val === 5 ? 'selected' : ''}>5 (★★★★★)</option>
+          <option value="4" ${val === 4 ? 'selected' : ''}>4 (★★★★☆)</option>
+          <option value="3" ${val === 3 ? 'selected' : ''}>3 (★★★☆☆)</option>
+          <option value="2" ${val === 2 ? 'selected' : ''}>2 (★★☆☆☆)</option>
+          <option value="1" ${val === 1 ? 'selected' : ''}>1 (★☆☆☆☆)</option>
+        </select>
+        <button type="button" class="btn-remove-row" onclick="this.parentElement.remove()" title="削除">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function handleSaveRating(e) {
+      e.preventDefault();
+      const year = document.getElementById("ratingInputYear").value.trim();
+      const term = document.getElementById("ratingInputTerm").value.trim();
+      const memo = document.getElementById("ratingInputMemo").value.trim();
+
+      const subjects = [];
+      document.querySelectorAll("#ratingSubjectInputs .rating-row").forEach(row => {
+        const subName = row.querySelector(".sub-name-input").value.trim();
+        const score = Number(row.querySelector(".rating-score-input").value);
+        if (subName) subjects.push({ name: subName, score });
+      });
+
+      if (subjects.length === 0) {
+        alert("科目を1つ以上入力してください。");
+        return;
+      }
+
+      if (editingRatingTarget && (editingRatingTarget.year !== year || editingRatingTarget.term !== term)) {
+        delete appData.ratings[editingRatingTarget.year][editingRatingTarget.term];
+        if (Object.keys(appData.ratings[editingRatingTarget.year]).length === 0) {
+          delete appData.ratings[editingRatingTarget.year];
+        }
+      }
+
+      if (!appData.ratings[year]) appData.ratings[year] = {};
+      appData.ratings[year][term] = { memo, subjects };
+      saveToStorage();
+      currentRatingYear = year;
+      currentRatingTerm = term;
+      closeRatingModal();
+      renderRatingsPage();
+    }
+
+    function deleteCurrentRating() {
+      if (!confirm(`「${currentRatingYear} - ${currentRatingTerm}」の評定データを削除しますか？`)) return;
+      delete appData.ratings[currentRatingYear][currentRatingTerm];
+      if (Object.keys(appData.ratings[currentRatingYear]).length === 0) {
+        delete appData.ratings[currentRatingYear];
+      }
+      saveToStorage();
+      syncSelections();
+      renderRatingsPage();
+    }
+
+    // ==========================================
+    // 📅 ページ3：試験日程・範囲・提出物
+    // ==========================================
+    function renderPlannerPage() {
+      const listEl = document.getElementById("plannerList");
+      const contentEl = document.getElementById("plannerContent");
+      listEl.innerHTML = "";
+
+      const planNames = Object.keys(appData.plans);
+      if (planNames.length === 0) {
+        listEl.innerHTML = `<span style="color:var(--muted); font-size:0.9rem;">試験予定がまだありません。</span>`;
+        contentEl.innerHTML = `<div class="card"><div class="empty-state">「＋ 新しい試験予定」ボタンから、次の試験の日程・範囲・提出物リストを作成できます！</div></div>`;
+        return;
+      }
+
+      planNames.forEach(name => {
+        const btn = document.createElement("button");
+        btn.className = `pill-btn planner-pill ${name === currentPlanName ? 'active' : ''}`;
+        btn.textContent = name;
+        btn.onclick = () => {
+          currentPlanName = name;
+          renderPlannerPage();
+        };
+        listEl.appendChild(btn);
+      });
+
+      const plan = appData.plans[currentPlanName];
+      if (!plan) return;
+
+      const schedules = plan.schedules || [];
+      const scopes = plan.scopes || [];
+      const tasks = plan.tasks || [];
+
+      let countdownHtml = `<span style="font-size:0.88rem; color:var(--muted);">試験開始日は未設定（「✏️ 設定」から入力可能）</span>`;
+      if (plan.startDate) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const target = new Date(plan.startDate + "T00:00:00");
+        const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          countdownHtml = `<div>開始日 ${escapeHtml(plan.startDate)} まで <span class="countdown-num">あと${diffDays}日</span></div>`;
+        } else if (diffDays === 0) {
+          countdownHtml = `<div class="countdown-num">🔥 試験初日当日！</div>`;
+        } else {
+          countdownHtml = `<div>開始日 ${escapeHtml(plan.startDate)}（${Math.abs(diffDays)}日経過）</div>`;
+        }
+      }
+
+      const doneCount = tasks.filter(t => t.done).length;
+      const taskRate = tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0;
+
+      contentEl.innerHTML = "";
+
+      const banner = document.createElement("div");
+      banner.className = "planner-banner";
+      banner.innerHTML = `
+        <div>
+          <div style="font-size:1.15rem; font-weight:700; color:#115e59;">📅 ${escapeHtml(currentPlanName)}</div>
+          <div style="margin-top:2px;">${countdownHtml}</div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-sm btn-edit" onclick="openEditPlanModal()">✏️ 設定</button>
+          <button class="btn-sm btn-delete" onclick="deleteCurrentPlan()">🗑️ 削除</button>
+        </div>
+      `;
+      contentEl.appendChild(banner);
+
+      const taskCard = document.createElement("div");
+      taskCard.className = "card";
+      taskCard.innerHTML = `
+        <div class="section-head">
+          <h3>✅ 提出物チェックリスト <span class="badge badge-teal">${doneCount} / ${tasks.length} 完了 (${taskRate}%)</span></h3>
+          <button class="btn-sm btn-teal-sm" onclick="openItemModal('task')">＋ 提出物を追加</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" style="width:${taskRate}%"></div></div>
+      `;
+      const taskList = document.createElement("div");
+      taskList.className = "task-list";
+      if (tasks.length === 0) {
+        taskList.innerHTML = `<div class="empty-state" style="padding:16px;">提出物はまだ登録されていません。</div>`;
+      } else {
+        tasks.forEach((t, idx) => {
+          const item = document.createElement("div");
+          item.className = `task-item ${t.done ? 'done' : ''}`;
+          item.innerHTML = `
+            <label class="task-left">
+              <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone(${idx})">
+              <div>
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                <div class="task-meta">
+                  <span class="sub-pill">${escapeHtml(t.subject)}</span>
+                  ${t.due ? `<span>期限: ${escapeHtml(t.due)}</span>` : ''}
+                </div>
+              </div>
+            </label>
+            <div class="item-actions">
+              <button class="btn-icon" onclick="openItemModal('task', ${idx})">✏️</button>
+              <button class="btn-icon del" onclick="deletePlanItem('tasks', ${idx})">🗑️</button>
+            </div>
+          `;
+          taskList.appendChild(item);
+        });
+      }
+      taskCard.appendChild(taskList);
+      contentEl.appendChild(taskCard);
+
+      const schedCard = document.createElement("div");
+      schedCard.className = "card";
+      schedCard.innerHTML = `
+        <div class="section-head">
+          <h3>🗓️ 試験日程（時間割）</h3>
+          <button class="btn-sm btn-teal-sm" onclick="openItemModal('schedule')">＋ 日程を追加</button>
+        </div>
+      `;
+      const schedList = document.createElement("div");
+      schedList.className = "schedule-list";
+      if (schedules.length === 0) {
+        schedList.innerHTML = `<div class="empty-state" style="padding:16px;">日程はまだ登録されていません。</div>`;
+      } else {
+        schedules.forEach((sc, idx) => {
+          const item = document.createElement("div");
+          item.className = "schedule-item";
+          item.innerHTML = `
+            <div class="schedule-main">
+              <span class="schedule-day">${escapeHtml(sc.day)}</span>
+              <span class="schedule-period">${escapeHtml(sc.period)}</span>
+              <span class="schedule-subject">${escapeHtml(sc.subject)}</span>
+              ${sc.note ? `<span class="schedule-note">（${escapeHtml(sc.note)}）</span>` : ''}
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon" onclick="openItemModal('schedule', ${idx})">✏️</button>
+              <button class="btn-icon del" onclick="deletePlanItem('schedules', ${idx})">🗑️</button>
+            </div>
+          `;
+          schedList.appendChild(item);
+        });
+      }
+      schedCard.appendChild(schedList);
+      contentEl.appendChild(schedCard);
+
+      const scopeCard = document.createElement("div");
+      scopeCard.className = "card";
+      scopeCard.innerHTML = `
+        <div class="section-head">
+          <h3>📖 試験範囲・試験内容</h3>
+          <div class="detail-actions">
+            <button class="btn-sm btn-edit" onclick="bulkAddScopeSubjects('高１')">📋 高１科目追加</button>
+            <button class="btn-sm btn-edit" onclick="bulkAddScopeSubjects('高２')">📋 高２科目追加</button>
+            <button class="btn-sm btn-teal-sm" onclick="openItemModal('scope')">＋ 範囲を追加</button>
+          </div>
+        </div>
+      `;
+      const scopeList = document.createElement("div");
+      scopeList.className = "scope-list";
+      if (scopes.length === 0) {
+        scopeList.innerHTML = `<div class="empty-state" style="padding:16px;">試験範囲はまだ登録されていません。上の「＋ 範囲を追加」や科目追加ボタンから作れます。</div>`;
+      } else {
+        scopes.forEach((sp, idx) => {
+          const item = document.createElement("div");
+          item.className = "scope-item";
+          item.innerHTML = `
+            <div class="scope-top">
+              <span class="scope-subject">${escapeHtml(sp.subject)}</span>
+              <div class="item-actions">
+                <button class="btn-icon" onclick="openItemModal('scope', ${idx})">✏️</button>
+                <button class="btn-icon del" onclick="deletePlanItem('scopes', ${idx})">🗑️</button>
+              </div>
+            </div>
+            <div class="scope-body">
+              <div class="scope-line"><strong>範囲:</strong>${sp.range ? escapeHtml(sp.range) : '<span style="color:var(--muted)">未入力</span>'}</div>
+              ${sp.content ? `<div class="scope-line"><strong>内容・対策:</strong>${escapeHtml(sp.content)}</div>` : ''}
+            </div>
+          `;
+          scopeList.appendChild(item);
+        });
+      }
+      scopeCard.appendChild(scopeList);
+      contentEl.appendChild(scopeCard);
+    }
+
+    function openPlanModal() {
+      editingPlanTarget = null;
+      document.getElementById("planModalTitle").textContent = "新しい試験予定を作成";
+      document.getElementById("planForm").reset();
+      document.getElementById("planModalOverlay").classList.add("open");
+    }
+
+    function openEditPlanModal() {
+      const plan = appData.plans[currentPlanName];
+      if (!plan) return;
+      editingPlanTarget = currentPlanName;
+      document.getElementById("planModalTitle").textContent = "試験予定を編集";
+      document.getElementById("planInputName").value = currentPlanName;
+      document.getElementById("planInputDate").value = plan.startDate || "";
+      document.getElementById("planModalOverlay").classList.add("open");
+    }
+
+    function closePlanModal() { document.getElementById("planModalOverlay").classList.remove("open"); }
+
+    function handleSavePlan(e) {
+      e.preventDefault();
+      const name = document.getElementById("planInputName").value.trim();
+      const startDate = document.getElementById("planInputDate").value;
+      if (!name) return;
+
+      if (editingPlanTarget) {
+        const oldData = appData.plans[editingPlanTarget];
+        if (editingPlanTarget !== name) delete appData.plans[editingPlanTarget];
+        appData.plans[name] = { ...oldData, startDate };
+      } else {
+        if (appData.plans[name] && !confirm(`「${name}」は既に存在します。上書きしますか？`)) return;
+        appData.plans[name] = { startDate, schedules: [], scopes: [], tasks: [] };
+      }
+
+      saveToStorage();
+      currentPlanName = name;
+      closePlanModal();
+      renderPlannerPage();
+    }
+
+    function deleteCurrentPlan() {
+      if (!confirm(`「${currentPlanName}」の試験日程・範囲・提出物をすべて削除しますか？`)) return;
+      delete appData.plans[currentPlanName];
+      saveToStorage();
+      syncSelections();
+      renderPlannerPage();
+    }
+
+    function toggleTaskDone(idx) {
+      const plan = appData.plans[currentPlanName];
+      if (!plan?.tasks?.[idx]) return;
+      plan.tasks[idx].done = !plan.tasks[idx].done;
+      saveToStorage();
+      renderPlannerPage();
+    }
+
+    function deletePlanItem(listKey, idx) {
+      if (!confirm("この項目を削除しますか？")) return;
+      const plan = appData.plans[currentPlanName];
+      if (!plan?.[listKey]) return;
+      plan[listKey].splice(idx, 1);
+      saveToStorage();
+      renderPlannerPage();
+    }
+
+    function bulkAddScopeSubjects(gradeKey) {
+      const plan = appData.plans[currentPlanName];
+      if (!plan) return;
+      const preset = EXAM_SUBJECT_PRESETS[gradeKey];
+      if (!preset) return;
+      const existing = new Set((plan.scopes || []).map(s => s.subject));
+      let added = 0;
+      preset.forEach(sub => {
+        if (!existing.has(sub)) {
+          plan.scopes.push({ subject: sub, range: "", content: "" });
+          added++;
+        }
+      });
+      if (added === 0) {
+        alert(`${gradeKey}の科目はすべて既に追加されています。`);
+        return;
+      }
+      saveToStorage();
+      renderPlannerPage();
+    }
+
+    function openItemModal(mode, editIndex = -1) {
+      const plan = appData.plans[currentPlanName];
+      if (!plan) return;
+      itemModalState = { mode, editIndex };
+
+      const titleEl = document.getElementById("itemModalTitle");
+      const fieldsEl = document.getElementById("itemFormFields");
+      const isEdit = editIndex >= 0;
+
+      if (mode === "schedule") {
+        const data = isEdit ? plan.schedules[editIndex] : { day: "", period: "", subject: "", note: "" };
+        titleEl.textContent = isEdit ? "試験日程を編集" : "試験日程を追加";
+        fieldsEl.innerHTML = `
+          <div class="form-group">
+            <label for="fDay">日付・日目（例: 1日目 (2/20)）</label>
+            <input type="text" id="fDay" class="form-control" required value="${escapeHtml(data.day)}" placeholder="例: 1日目 (2/20)">
+          </div>
+          <div class="form-group">
+            <label for="fPeriod">時限（例: 1限）</label>
+            <input type="text" id="fPeriod" class="form-control" required value="${escapeHtml(data.period)}" placeholder="例: 1限">
+          </div>
+          <div class="form-group">
+            <label for="fSubject">科目名</label>
+            <input type="text" id="fSubject" class="form-control" required value="${escapeHtml(data.subject)}" placeholder="例: 論国・文国">
+          </div>
+          <div class="form-group">
+            <label for="fNote">時間・メモ（任意）</label>
+            <input type="text" id="fNote" class="form-control" value="${escapeHtml(data.note || "")}" placeholder="例: 9:00〜9:50 / 電卓持参">
+          </div>
+        `;
+      } else if (mode === "scope") {
+        const data = isEdit ? plan.scopes[editIndex] : { subject: "", range: "", content: "" };
+        titleEl.textContent = isEdit ? "試験範囲を編集" : "試験範囲を追加";
+        fieldsEl.innerHTML = `
+          <div class="form-group">
+            <label for="fSubject">科目名</label>
+            <input type="text" id="fSubject" class="form-control" required value="${escapeHtml(data.subject)}" placeholder="例: 化学">
+          </div>
+          <div class="form-group">
+            <label for="fRange">試験範囲（ページ数・プリントなど）</label>
+            <textarea id="fRange" class="form-control" rows="2" placeholder="例: 教科書 p.80〜120、セミナー p.30〜45">${escapeHtml(data.range || "")}</textarea>
+          </div>
+          <div class="form-group">
+            <label for="fContent">試験内容・対策メモ（任意）</label>
+            <textarea id="fContent" class="form-control" rows="2" placeholder="例: 記述問題が半分、計算問題の類題を解く">${escapeHtml(data.content || "")}</textarea>
+          </div>
+        `;
+      } else if (mode === "task") {
+        const data = isEdit ? plan.tasks[editIndex] : { subject: "", title: "", due: "", done: false };
+        titleEl.textContent = isEdit ? "提出物を編集" : "提出物を追加";
+        fieldsEl.innerHTML = `
+          <div class="form-group">
+            <label for="fSubject">科目名</label>
+            <input type="text" id="fSubject" class="form-control" required value="${escapeHtml(data.subject)}" placeholder="例: 化学">
+          </div>
+          <div class="form-group">
+            <label for="fTitle">提出物の内容（ワーク・プリント名）</label>
+            <input type="text" id="fTitle" class="form-control" required value="${escapeHtml(data.title)}" placeholder="例: セミナー化学 p.30〜45">
+          </div>
+          <div class="form-group">
+            <label for="fDue">提出期限（任意）</label>
+            <input type="text" id="fDue" class="form-control" value="${escapeHtml(data.due || "")}" placeholder="例: 試験当日 / 2月18日まで">
+          </div>
+        `;
+      }
+
+      document.getElementById("itemModalOverlay").classList.add("open");
+    }
+
+    function closeItemModal() { document.getElementById("itemModalOverlay").classList.remove("open"); }
+
+    function handleSaveItem(e) {
+      e.preventDefault();
+      const plan = appData.plans[currentPlanName];
+      if (!plan) return;
+      const { mode, editIndex } = itemModalState;
+      const isEdit = editIndex >= 0;
+
+      if (mode === "schedule") {
+        const obj = {
+          day: document.getElementById("fDay").value.trim(),
+          period: document.getElementById("fPeriod").value.trim(),
+          subject: document.getElementById("fSubject").value.trim(),
+          note: document.getElementById("fNote").value.trim()
+        };
+        if (isEdit) plan.schedules[editIndex] = obj;
+        else plan.schedules.push(obj);
+      } else if (mode === "scope") {
+        const obj = {
+          subject: document.getElementById("fSubject").value.trim(),
+          range: document.getElementById("fRange").value.trim(),
+          content: document.getElementById("fContent").value.trim()
+        };
+        if (isEdit) plan.scopes[editIndex] = obj;
+        else plan.scopes.push(obj);
+      } else if (mode === "task") {
+        const prevDone = isEdit ? Boolean(plan.tasks[editIndex].done) : false;
+        const obj = {
+          subject: document.getElementById("fSubject").value.trim(),
+          title: document.getElementById("fTitle").value.trim(),
+          due: document.getElementById("fDue").value.trim(),
+          done: prevDone
+        };
+        if (isEdit) plan.tasks[editIndex] = obj;
+        else plan.tasks.push(obj);
+      }
+
+      saveToStorage();
+      closeItemModal();
+      renderPlannerPage();
+    }
+
+    // ==========================================
+    // 🏃 ページ4：部活予定（1週間毎・月〜日）
+    // ==========================================
+    const WEEKDAY_NAMES = ["月", "火", "水", "木", "金", "土", "日"];
+    const CLUB_TYPE_LABELS = {
+      practice: "練習",
+      match: "試合・大会",
+      off: "OFF",
+      other: "その他"
+    };
+
+    function getFormattedTimeRange(ev) {
+      if (ev.type === "off") return "";
+      if (ev.start && ev.end) return `${ev.start} 〜 ${ev.end}`;
+      if (ev.start) return `${ev.start} 〜`;
+      if (ev.end) return `〜 ${ev.end}`;
+      return "";
+    }
+
+    function renderClubPage() {
+      const rangeEl = document.getElementById("clubWeekRange");
+      const summaryEl = document.getElementById("clubSummaryGrid");
+      const gridEl = document.getElementById("clubWeekGrid");
+
+      const mon = currentClubMonday;
+      const sun = addDays(mon, 6);
+      rangeEl.textContent = `${mon.getFullYear()}年${mon.getMonth() + 1}月${mon.getDate()}日(月) 〜 ${sun.getMonth() + 1}月${sun.getDate()}日(日)`;
+
+      const todayStr = formatDateYMD(new Date());
+      let activeDays = 0;
+      let offDays = 0;
+      let matchCount = 0;
+
+      gridEl.innerHTML = "";
+
+      for (let i = 0; i < 7; i++) {
+        const dayDate = addDays(mon, i);
+        const ymd = formatDateYMD(dayDate);
+        const isToday = (ymd === todayStr);
+        const dayEvents = appData.club[ymd] || [];
+
+        if (dayEvents.length > 0) {
+          const hasActivity = dayEvents.some(ev => ev.type !== "off");
+          if (hasActivity) activeDays++;
+          else offDays++;
+          matchCount += dayEvents.filter(ev => ev.type === "match").length;
+        }
+
+        const card = document.createElement("div");
+        card.className = `day-card ${isToday ? 'is-today' : ''}`;
+
+        let badgeClass = "day-badge";
+        if (i === 5) badgeClass += " sat";
+        if (i === 6) badgeClass += " sun";
+
+        const header = document.createElement("div");
+        header.className = "day-header";
+        header.innerHTML = `
+          <div class="day-label-wrap">
+            <span class="${badgeClass}">${dayDate.getMonth() + 1}/${dayDate.getDate()} (${WEEKDAY_NAMES[i]})</span>
+            ${isToday ? '<span class="today-tag">今日</span>' : ''}
+          </div>
+          <button class="btn-day-add" onclick="openClubModal('${ymd}')">＋ 追加</button>
+        `;
+        card.appendChild(header);
+
+        const list = document.createElement("div");
+        list.className = "club-events";
+
+        if (dayEvents.length === 0) {
+          list.innerHTML = `<div class="club-empty">予定なし</div>`;
+        } else {
+          const indexed = dayEvents.map((ev, idx) => ({ ev, idx }))
+            .sort((a, b) => (a.ev.start || "99:99").localeCompare(b.ev.start || "99:99"));
+
+          indexed.forEach(({ ev, idx }) => {
+            const item = document.createElement("div");
+            item.className = `club-event-item type-${ev.type || 'practice'}`;
+            const timeText = getFormattedTimeRange(ev);
+
+            item.innerHTML = `
+              <div class="club-event-body">
+                <div class="club-event-top">
+                  <span class="club-type-tag">${CLUB_TYPE_LABELS[ev.type] || '練習'}</span>
+                  ${timeText ? `<span class="club-time">🕒 ${escapeHtml(timeText)}</span>` : ''}
+                  <span class="club-title">${escapeHtml(ev.title)}</span>
+                </div>
+                ${ev.note ? `<div class="club-note">📍 ${escapeHtml(ev.note)}</div>` : ''}
+              </div>
+              <div class="item-actions">
+                <button class="btn-icon copy" onclick="openCopyClubModal('${ymd}', ${idx})" title="他の日にコピー">📋</button>
+                <button class="btn-icon" onclick="openEditClubModal('${ymd}', ${idx})" title="編集">✏️</button>
+                <button class="btn-icon del" onclick="deleteClubEvent('${ymd}', ${idx})" title="削除">🗑️</button>
+              </div>
+            `;
+            list.appendChild(item);
+          });
+        }
+
+        card.appendChild(list);
+        gridEl.appendChild(card);
+      }
+
+      summaryEl.innerHTML = `
+        <div class="summary-card">
+          <div class="summary-title">今週の活動日</div>
+          <div class="summary-value orange-color">${activeDays}<span style="font-size:1rem;">日</span></div>
+          <div class="summary-sub">7日間のうち</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">今週のOFF</div>
+          <div class="summary-value" style="color:var(--success);">${offDays}<span style="font-size:1rem;">日</span></div>
+          <div class="summary-sub">休息・テスト休み</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-title">試合・大会</div>
+          <div class="summary-value" style="color:var(--danger);">${matchCount}<span style="font-size:1rem;">件</span></div>
+          <div class="summary-sub">今週の予定</div>
+        </div>
+      `;
+    }
+
+    function changeClubWeek(offset) {
+      currentClubMonday = addDays(currentClubMonday, offset * 7);
+      renderClubPage();
+    }
+
+    function goCurrentWeek() {
+      currentClubMonday = getMondayOfDate(new Date());
+      renderClubPage();
+    }
+
+    function copyFromPreviousWeek() {
+      const prevMon = addDays(currentClubMonday, -7);
+      let hasPrev = false;
+      for (let i = 0; i < 7; i++) {
+        const prevYmd = formatDateYMD(addDays(prevMon, i));
+        if (appData.club[prevYmd] && appData.club[prevYmd].length > 0) {
+          hasPrev = true;
+          break;
+        }
+      }
+      if (!hasPrev) {
+        alert("前の週にコピーできる予定がありません。");
+        return;
+      }
+
+      let hasCurrent = false;
+      for (let i = 0; i < 7; i++) {
+        const currYmd = formatDateYMD(addDays(currentClubMonday, i));
+        if (appData.club[currYmd] && appData.club[currYmd].length > 0) {
+          hasCurrent = true;
+          break;
+        }
+      }
+      if (hasCurrent && !confirm("表示中の週にはすでに予定が入っています。前の週の予定で上書きしますか？")) {
+        return;
+      }
+
+      for (let i = 0; i < 7; i++) {
+        const prevYmd = formatDateYMD(addDays(prevMon, i));
+        const currYmd = formatDateYMD(addDays(currentClubMonday, i));
+        if (appData.club[prevYmd] && appData.club[prevYmd].length > 0) {
+          appData.club[currYmd] = structuredClone(appData.club[prevYmd]);
+        } else {
+          delete appData.club[currYmd];
+        }
+      }
+      saveToStorage();
+      renderClubPage();
+    }
+
+    function copyWeekScheduleText() {
+      const mon = currentClubMonday;
+      const sun = addDays(mon, 6);
+      const lines = [`【部活予定】${mon.getMonth() + 1}/${mon.getDate()}(月)〜${sun.getMonth() + 1}/${sun.getDate()}(日)`];
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(mon, i);
+        const ymd = formatDateYMD(d);
+        const dayHeader = `${d.getMonth() + 1}/${d.getDate()}(${WEEKDAY_NAMES[i]})`;
+        const events = (appData.club[ymd] || []).slice().sort((a, b) => (a.start || "99:99").localeCompare(b.start || "99:99"));
+        if (events.length === 0) {
+          lines.push(`${dayHeader}：予定なし`);
+        } else {
+          const evTexts = events.map(ev => {
+            const time = getFormattedTimeRange(ev);
+            const note = ev.note ? `（${ev.note}）` : "";
+            return `${time ? time + " " : ""}${ev.title}${note}`;
+          });
+          lines.push(`${dayHeader}：${evTexts.join(" / ")}`);
+        }
+      }
+
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("今週の部活予定をコピーしました！LINEやメモに貼り付けできます。");
+        }).catch(() => {
+          prompt("以下をコピーしてください：", text);
+        });
+      } else {
+        prompt("以下をコピーしてください：", text);
+      }
+    }
+
+    function openCopyClubModal(ymd, idx) {
+      const ev = appData.club[ymd]?.[idx];
+      if (!ev) return;
+      copyingClubEvent = structuredClone(ev);
+      if (copyingClubEvent.type === "off") {
+        copyingClubEvent.start = "";
+        copyingClubEvent.end = "";
+      }
+
+      const timeText = getFormattedTimeRange(copyingClubEvent);
+      document.getElementById("copyPreviewBox").innerHTML = `
+        <div style="font-size:0.75rem; color:#9a3412; font-weight:700; margin-bottom:2px;">コピーする予定</div>
+        <strong>${CLUB_TYPE_LABELS[copyingClubEvent.type] || '練習'}</strong>
+        ${timeText ? `｜🕒 ${escapeHtml(timeText)}` : ''}
+        ｜${escapeHtml(copyingClubEvent.title)}
+        ${copyingClubEvent.note ? `<div style="font-size:0.8rem; color:var(--muted);">📍 ${escapeHtml(copyingClubEvent.note)}</div>` : ''}
+      `;
+
+      const grid = document.getElementById("copyDaysGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(currentClubMonday, i);
+        const targetYmd = formatDateYMD(d);
+        const isOrigin = (targetYmd === ymd);
+        const label = document.createElement("label");
+        label.className = "copy-day-label";
+        label.innerHTML = `
+          <input type="checkbox" class="copy-day-check" value="${targetYmd}">
+          <span>${d.getMonth() + 1}/${d.getDate()}(${WEEKDAY_NAMES[i]})${isOrigin ? ' <small style="color:var(--muted)">(元)</small>' : ''}</span>
+        `;
+        grid.appendChild(label);
+      }
+
+      document.getElementById("copyExtraDate").value = "";
+      document.getElementById("clubCopyModalOverlay").classList.add("open");
+    }
+
+    function closeCopyClubModal() {
+      document.getElementById("clubCopyModalOverlay").classList.remove("open");
+    }
+
+    function handleConfirmCopyClub(e) {
+      e.preventDefault();
+      if (!copyingClubEvent) return;
+
+      const targets = new Set();
+      document.querySelectorAll(".copy-day-check:checked").forEach(cb => targets.add(cb.value));
+      const extra = document.getElementById("copyExtraDate").value;
+      if (extra) targets.add(extra);
+
+      if (targets.size === 0) {
+        alert("コピー先の日付を1つ以上選んでください。");
+        return;
+      }
+
+      targets.forEach(targetYmd => {
+        if (!appData.club[targetYmd]) appData.club[targetYmd] = [];
+        appData.club[targetYmd].push(structuredClone(copyingClubEvent));
+      });
+
+      saveToStorage();
+      closeCopyClubModal();
+      renderClubPage();
+    }
+
+    function openClubModal(ymd) {
+      editingClubTarget = null;
+      document.getElementById("clubModalTitle").textContent = "部活の予定を追加";
+      document.getElementById("clubForm").reset();
+      document.getElementById("clubInputDate").value = ymd || formatDateYMD(new Date());
+      document.getElementById("clubInputType").value = "practice";
+      document.getElementById("clubInputStart").value = "16:00";
+      document.getElementById("clubInputEnd").value = "18:30";
+      handleClubTypeChange();
+      document.getElementById("clubModalOverlay").classList.add("open");
+    }
+
+    function openEditClubModal(ymd, idx) {
+      const ev = appData.club[ymd]?.[idx];
+      if (!ev) return;
+      editingClubTarget = { date: ymd, index: idx };
+      document.getElementById("clubModalTitle").textContent = "部活の予定を編集";
+      document.getElementById("clubInputDate").value = ymd;
+      document.getElementById("clubInputType").value = ev.type || "practice";
+      document.getElementById("clubInputStart").value = ev.type === "off" ? "" : (ev.start || "");
+      document.getElementById("clubInputEnd").value = ev.type === "off" ? "" : (ev.end || "");
+      document.getElementById("clubInputTitle").value = ev.title || "";
+      document.getElementById("clubInputNote").value = ev.note || "";
+      handleClubTypeChange();
+      document.getElementById("clubModalOverlay").classList.add("open");
+    }
+
+    function closeClubModal() { document.getElementById("clubModalOverlay").classList.remove("open"); }
+
+    function handleClubTypeChange() {
+      const type = document.getElementById("clubInputType").value;
+      const timeGroup = document.getElementById("clubTimeGroup");
+      const startInput = document.getElementById("clubInputStart");
+      const endInput = document.getElementById("clubInputEnd");
+      const titleInput = document.getElementById("clubInputTitle");
+
+      if (type === "off") {
+        timeGroup.style.display = "none";
+        startInput.value = "";
+        endInput.value = "";
+        if (!titleInput.value || titleInput.value === "通常練習") {
+          titleInput.value = "OFF（休み）";
+        }
+      } else {
+        timeGroup.style.display = "block";
+        if (titleInput.value === "OFF（休み）") titleInput.value = "";
+      }
+    }
+
+    function handleSaveClub(e) {
+      e.preventDefault();
+      const ymd = document.getElementById("clubInputDate").value;
+      const type = document.getElementById("clubInputType").value;
+      const start = (type === "off") ? "" : document.getElementById("clubInputStart").value;
+      const end = (type === "off") ? "" : document.getElementById("clubInputEnd").value;
+      const title = document.getElementById("clubInputTitle").value.trim();
+      const note = document.getElementById("clubInputNote").value.trim();
+
+      if (!ymd || !title) return;
+
+      const obj = { type, start, end, title, note };
+
+      if (editingClubTarget) {
+        const oldDate = editingClubTarget.date;
+        const oldIdx = editingClubTarget.index;
+        if (oldDate === ymd) {
+          appData.club[ymd][oldIdx] = obj;
+        } else {
+          appData.club[oldDate].splice(oldIdx, 1);
+          if (appData.club[oldDate].length === 0) delete appData.club[oldDate];
+          if (!appData.club[ymd]) appData.club[ymd] = [];
+          appData.club[ymd].push(obj);
+        }
+      } else {
+        if (!appData.club[ymd]) appData.club[ymd] = [];
+        appData.club[ymd].push(obj);
+      }
+
+      saveToStorage();
+      const [yy, mm, dd] = ymd.split("-").map(Number);
+      currentClubMonday = getMondayOfDate(new Date(yy, mm - 1, dd));
+      closeClubModal();
+      renderClubPage();
+    }
+
+    function deleteClubEvent(ymd, idx) {
+      if (!confirm("この部活予定を削除しますか？")) return;
+      if (!appData.club[ymd]) return;
+      appData.club[ymd].splice(idx, 1);
+      if (appData.club[ymd].length === 0) delete appData.club[ymd];
+      saveToStorage();
+      renderClubPage();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 起動
+    init();
+  </script>
+</body>
+</html>
