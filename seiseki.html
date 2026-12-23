@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>マイ成績・テスト・部活ダッシュボード（完全版）</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="自分による、自分だけのサイト">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" id="dynamicFavicon" href="apple-touch-icon.png">
+  <title>自分による、自分だけのサイト</title>
   <style>
     :root {
       --primary: #2563eb;
       --primary-light: #eff6ff;
       --primary-dark: #1d4ed8;
+      --header-start: #1e3a8a;
+      --header-end: #2563eb;
       --secondary: #7c3aed;
       --secondary-light: #f5f3ff;
       --teal: #0d9488;
@@ -20,9 +27,23 @@
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
+      --bar-bg: #f1f5f9;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --bar-bg: #334155;
+      --primary-light: rgba(59, 130, 246, 0.18);
+      --secondary-light: rgba(139, 92, 246, 0.18);
+      --teal-light: rgba(20, 184, 166, 0.18);
+      --orange-light: rgba(249, 115, 22, 0.18);
     }
 
     * {
@@ -37,6 +58,7 @@
       color: var(--text);
       line-height: 1.6;
       padding-bottom: 70px;
+      transition: background-color 0.25s, color 0.25s;
     }
 
     button {
@@ -55,7 +77,7 @@
     .lock-screen {
       position: fixed;
       inset: 0;
-      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+      background: linear-gradient(160deg, #0f172a 0%, var(--header-start) 55%, var(--header-end) 100%);
       color: white;
       display: flex;
       justify-content: center;
@@ -67,9 +89,25 @@
     .lock-screen.hidden { display: none; }
 
     .lock-card { width: 100%; max-width: 340px; text-align: center; }
-    .lock-icon { font-size: 2.5rem; margin-bottom: 8px; }
-    .lock-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; }
-    .lock-subtitle { font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); margin-bottom: 24px; }
+
+    .lock-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .lock-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .lock-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+    .lock-subtitle { font-size: 0.85rem; color: rgba(255, 255, 255, 0.78); margin-bottom: 22px; }
 
     .lock-dots {
       display: flex;
@@ -134,10 +172,10 @@
     .app-content.hidden { display: none; }
 
     header {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      background: linear-gradient(135deg, var(--header-start), var(--header-end));
       color: white;
-      padding: 18px 20px 14px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 16px 20px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
 
     .header-inner {
@@ -150,29 +188,45 @@
       gap: 12px;
     }
 
-    header h1 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .btn-add {
       background-color: white;
       color: var(--primary);
-      padding: 8px 14px;
-      font-size: 0.86rem;
+      padding: 8px 13px;
+      font-size: 0.85rem;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     .btn-add:hover { background-color: #f1f5f9; transform: translateY(-1px); }
 
     .btn-header-sub {
-      background-color: rgba(255, 255, 255, 0.15);
+      background-color: rgba(255, 255, 255, 0.16);
       color: white;
-      padding: 8px 11px;
+      padding: 8px 10px;
       font-size: 0.78rem;
     }
-    .btn-header-sub:hover { background-color: rgba(255, 255, 255, 0.25); }
+    .btn-header-sub:hover { background-color: rgba(255, 255, 255, 0.28); }
 
     /* メインナビゲーションタブ */
     .nav-bar {
-      background: white;
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -252,7 +306,7 @@
       align-items: center;
       gap: 6px;
     }
-    .pill-btn:hover { background: #e2e8f0; color: var(--text); }
+    .pill-btn:hover { opacity: 0.85; color: var(--text); }
     .pill-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
     .pill-btn.active.rating-pill { background: var(--secondary); border-color: var(--secondary); box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25); }
     .pill-btn.active.planner-pill { background: var(--teal); border-color: var(--teal); box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25); }
@@ -295,9 +349,10 @@
 
     .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
     .btn-edit { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-    .btn-edit:hover { background: #e2e8f0; }
+    .btn-edit:hover { opacity: 0.85; }
     .btn-delete { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .btn-delete:hover { background: #fee2e2; }
+    body.dark .btn-delete { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); }
     .btn-teal-sm { background: var(--teal); color: white; }
 
     .memo-box {
@@ -309,6 +364,8 @@
       font-size: 0.9rem;
     }
     .memo-box strong { display: block; font-size: 0.78rem; color: #b45309; margin-bottom: 2px; }
+    body.dark .memo-box { background: rgba(245, 158, 11, 0.14); color: #fef3c7; }
+    body.dark .memo-box strong { color: #fbbf24; }
 
     /* 科目バーリスト */
     .subject-list { display: flex; flex-direction: column; gap: 14px; }
@@ -322,8 +379,8 @@
     .subject-name { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag-2x { font-size: 0.68rem; background: var(--primary-light); color: var(--primary); padding: 1px 6px; border-radius: 4px; font-weight: 700; }
 
-    .bar-container { background: #f1f5f9; height: 16px; border-radius: 999px; overflow: hidden; position: relative; }
-    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #2563eb); transition: width 0.5s ease-out; }
+    .bar-container { background: var(--bar-bg); height: 16px; border-radius: 999px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--header-end), var(--primary)); transition: width 0.5s ease-out; }
     .bar-fill.high { background: linear-gradient(90deg, #34d399, #10b981); }
     .bar-fill.low { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
     .bar-fill.grade-bar { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
@@ -353,6 +410,9 @@
     .overall-banner-title { font-size: 0.9rem; font-weight: 700; color: #5b21b6; }
     .overall-banner-sub { font-size: 0.78rem; color: #6d28d9; }
     .overall-banner-val { font-size: 1.6rem; font-weight: 800; color: var(--secondary); }
+    body.dark .overall-banner { background: rgba(124, 58, 237, 0.16); border-color: rgba(139, 92, 246, 0.35); }
+    body.dark .overall-banner-title { color: #ddd6fe; }
+    body.dark .overall-banner-sub { color: #c4b5fd; }
 
     /* ====================
        📅 試験日程・範囲・提出物
@@ -369,6 +429,9 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+    .planner-banner-title { font-size: 1.15rem; font-weight: 700; color: #115e59; }
+    body.dark .planner-banner { background: rgba(13, 148, 136, 0.16); border-color: rgba(20, 184, 166, 0.35); }
+    body.dark .planner-banner-title { color: #99f6e4; }
     .countdown-num { font-size: 1.45rem; font-weight: 800; color: var(--teal); }
 
     .section-head {
@@ -383,7 +446,7 @@
     }
     .section-head h3 { font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
 
-    .progress-wrap { background: #f1f5f9; height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-wrap { background: var(--bar-bg); height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #14b8a6, #0d9488); transition: width 0.3s ease; }
 
     .task-list, .schedule-list, .scope-list { display: flex; flex-direction: column; gap: 10px; }
@@ -398,13 +461,13 @@
       border-radius: 10px;
       background: var(--bg);
     }
-    .task-item.done { background: #f8fafc; opacity: 0.7; }
+    .task-item.done { opacity: 0.65; }
     .task-left { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
     .task-checkbox { width: 22px; height: 22px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
     .task-title { font-weight: 700; font-size: 0.95rem; }
     .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
     .task-meta { font-size: 0.78rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-    .sub-pill { background: white; border: 1px solid var(--border); padding: 1px 7px; border-radius: 5px; font-weight: 600; color: var(--text); }
+    .sub-pill { background: var(--card); border: 1px solid var(--border); padding: 1px 7px; border-radius: 5px; font-weight: 600; color: var(--text); }
 
     .schedule-item {
       display: flex;
@@ -423,9 +486,9 @@
     .schedule-subject { font-weight: 700; font-size: 1rem; }
     .schedule-note { font-size: 0.8rem; color: var(--muted); }
 
-    .scope-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #ffffff; }
+    .scope-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--card); }
     .scope-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-    .scope-subject { font-weight: 700; font-size: 1rem; color: var(--primary-dark); }
+    .scope-subject { font-weight: 700; font-size: 1rem; color: var(--primary); }
     .scope-body { font-size: 0.88rem; display: flex; flex-direction: column; gap: 4px; }
     .scope-line strong { font-size: 0.78rem; color: var(--muted); margin-right: 6px; }
 
@@ -434,13 +497,15 @@
       padding: 5px 8px;
       font-size: 0.78rem;
       border-radius: 6px;
-      background: white;
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
     }
-    .btn-icon:hover { background: #e2e8f0; }
+    .btn-icon:hover { opacity: 0.8; }
     .btn-icon.del { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    body.dark .btn-icon.del { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.35); }
     .btn-icon.copy { color: var(--orange); border-color: #fed7aa; background: var(--orange-light); }
+    body.dark .btn-icon.copy { border-color: rgba(249, 115, 22, 0.35); }
 
     /* ====================
        🏃 部活予定（週間カレンダー）
@@ -452,13 +517,19 @@
       padding: 16px;
       margin-bottom: 18px;
     }
-
-    .week-nav-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .week-range-title { font-size: 1.1rem; font-weight: 800; color: #9a3412; text-align: center; flex: 1; min-width: 190px; }
-    .week-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
+    .week-sub-hint { font-size: 0.8rem; color: #9a3412; }
     .btn-week { background: white; color: #9a3412; border: 1px solid #fdba74; padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
     .btn-week:hover { background: #ffedd5; }
+
+    body.dark .week-nav-card { background: rgba(234, 88, 12, 0.15); border-color: rgba(249, 115, 22, 0.35); }
+    body.dark .week-range-title,
+    body.dark .week-sub-hint { color: #fed7aa; }
+    body.dark .btn-week { background: var(--card); color: #fdba74; border-color: rgba(249, 115, 22, 0.4); }
+    body.dark .week-actions-bar { border-top-color: rgba(249, 115, 22, 0.3); }
+
+    .week-nav-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .week-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .week-actions-bar {
       display: flex;
@@ -476,19 +547,21 @@
     .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; transition: box-shadow 0.2s; }
     .day-card.is-today { border: 2px solid var(--orange); box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12); }
 
-    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
+    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .day-label-wrap { display: flex; align-items: center; gap: 8px; }
-    .day-badge { font-size: 0.82rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: #f1f5f9; color: var(--text); }
+    .day-badge { font-size: 0.82rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: var(--bar-bg); color: var(--text); }
     .day-badge.sat { background: #dbeafe; color: #1d4ed8; }
     .day-badge.sun { background: #fee2e2; color: #b91c1c; }
+    body.dark .day-badge.sat { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
+    body.dark .day-badge.sun { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
 
     .today-tag { font-size: 0.7rem; font-weight: 700; background: var(--orange); color: white; padding: 2px 8px; border-radius: 999px; }
 
     .btn-day-add { background: var(--orange-light); color: var(--orange); border: 1px solid #fed7aa; padding: 4px 10px; font-size: 0.78rem; border-radius: 6px; }
-    .btn-day-add:hover { background: #ffedd5; }
+    body.dark .btn-day-add { border-color: rgba(249, 115, 22, 0.35); }
 
     .club-events { display: flex; flex-direction: column; gap: 8px; }
-    .club-empty { font-size: 0.82rem; color: #94a3b8; padding: 2px 4px; }
+    .club-empty { font-size: 0.82rem; color: var(--muted); padding: 2px 4px; }
 
     .club-event-item {
       display: flex;
@@ -502,7 +575,10 @@
     }
     .club-event-item.type-match { background: #fef2f2; border-left-color: var(--danger); }
     .club-event-item.type-off { background: #f0fdf4; border-left-color: var(--success); }
-    .club-event-item.type-other { background: #f8fafc; border-left-color: var(--primary); }
+    .club-event-item.type-other { background: var(--primary-light); border-left-color: var(--primary); }
+
+    body.dark .club-event-item.type-match { background: rgba(239, 68, 68, 0.14); }
+    body.dark .club-event-item.type-off { background: rgba(16, 185, 129, 0.14); }
 
     .club-event-body { flex: 1; min-width: 0; }
     .club-event-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
@@ -511,6 +587,10 @@
     .type-match .club-type-tag { background: #fee2e2; color: #b91c1c; }
     .type-off .club-type-tag { background: #dcfce7; color: #15803d; }
     .type-other .club-type-tag { background: #dbeafe; color: #1d4ed8; }
+    body.dark .club-type-tag { background: rgba(249, 115, 22, 0.25); color: #fdba74; }
+    body.dark .type-match .club-type-tag { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    body.dark .type-off .club-type-tag { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+    body.dark .type-other .club-type-tag { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
 
     .club-time { font-weight: 800; font-size: 0.95rem; color: var(--text); }
     .club-title { font-weight: 700; font-size: 0.95rem; }
@@ -525,12 +605,8 @@
       margin-bottom: 14px;
       font-size: 0.92rem;
     }
-    .copy-days-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    body.dark .copy-preview { border-color: rgba(249, 115, 22, 0.35); }
+    .copy-days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
     .copy-day-label {
       display: flex;
       align-items: center;
@@ -543,20 +619,16 @@
       font-weight: 600;
       background: var(--bg);
     }
-    .copy-day-label:has(input:checked) {
-      background: var(--orange-light);
-      border-color: var(--orange);
-      color: #9a3412;
-    }
+    .copy-day-label:has(input:checked) { background: var(--orange-light); border-color: var(--orange); color: var(--orange); }
     .copy-day-label input { width: 18px; height: 18px; accent-color: var(--orange); }
 
-    /* データ移行ボックス */
+    /* データ移行・見た目設定ボックス */
     .transfer-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .transfer-box h3 { font-size: 0.95rem; margin-bottom: 6px; }
     .transfer-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
@@ -567,15 +639,97 @@
       padding: 8px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: white;
+      background: var(--card);
+      color: var(--text);
       margin-bottom: 8px;
+    }
+
+    /* テーマ・アイコン設定UI */
+    .color-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+    .swatch-btn.selected {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .color-picker-input {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .dark-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .switch-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .icon-setting-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .icon-preview-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--header-start), var(--header-end));
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .icon-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     /* モーダル */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       justify-content: center;
       align-items: center;
@@ -586,27 +740,38 @@
     .modal-overlay.open { display: flex; }
 
     .modal {
-      background: white;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
       max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
     }
     .modal h2 { font-size: 1.2rem; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
-    .form-control { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; font-family: inherit; }
-    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+    .form-control {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 
     .time-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 
     .preset-btns { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .btn-preset { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
-    .btn-preset:hover { background: #e2e8f0; }
+    .btn-preset:hover { opacity: 0.85; }
 
     .subject-inputs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .subject-header-grid,
@@ -624,10 +789,11 @@
     }
 
     .btn-remove-row { background: #fee2e2; color: var(--danger); width: 100%; height: 36px; border-radius: 6px; font-size: 1rem; }
+    body.dark .btn-remove-row { background: rgba(239, 68, 68, 0.2); }
     .btn-add-row { background: var(--primary-light); color: var(--primary); padding: 6px 12px; font-size: 0.85rem; width: 100%; }
 
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .btn-cancel { background: var(--bg); color: var(--text); padding: 10px 18px; }
+    .btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 10px 18px; }
     .btn-save { background: var(--primary); color: white; padding: 10px 22px; }
     .btn-save:hover { background: var(--primary-dark); }
 
@@ -639,8 +805,8 @@
   <!-- 🔒 ロック画面 -->
   <div class="lock-screen" id="lockScreen">
     <div class="lock-card">
-      <div class="lock-icon">🔒</div>
-      <div class="lock-title">自分による、自分だけのサイト</div>
+      <div class="lock-icon" id="lockIconWrap">🔒</div>
+      <div class="lock-title" id="lockSiteTitle">自分による、自分だけのサイト</div>
       <div class="lock-subtitle">パスコードを入力してください</div>
 
       <div class="lock-dots" id="lockDots"></div>
@@ -667,10 +833,14 @@
   <div class="app-content hidden" id="appContent">
     <header>
       <div class="header-inner">
-        <h1>📊 自分による、自分だけのサイト</h1>
+        <h1>
+          <span id="headerIconWrap">✨</span>
+          <span id="headerSiteTitle">自分による、自分だけのサイト</span>
+        </h1>
         <div class="header-actions">
           <button class="btn-add" id="headerAddBtn" onclick="handleHeaderAdd()">＋ 試験を追加</button>
-          <button class="btn-header-sub" onclick="openTransferModal()">💾 データ移行</button>
+          <button class="btn-header-sub" onclick="openAppearanceModal()">🎨 見た目</button>
+          <button class="btn-header-sub" onclick="openTransferModal()">💾 移行</button>
           <button class="btn-header-sub" onclick="lockApp()">🔒 ロック</button>
           <button class="btn-header-sub" onclick="resetData()">初期化</button>
         </div>
@@ -757,7 +927,7 @@
             </div>
           </div>
           <div class="week-actions-bar">
-            <span style="font-size:0.8rem; color:#9a3412;">各予定の「📋」から他の曜日にコピーできます</span>
+            <span class="week-sub-hint">各予定の「📋」から他の曜日にコピーできます</span>
             <div class="week-controls">
               <button class="btn-sm btn-week" onclick="copyWeekScheduleText()">📤 文字コピー</button>
               <button class="btn-sm btn-week" onclick="copyFromPreviousWeek()">📋 前の週からコピー</button>
@@ -980,14 +1150,14 @@
     </div>
   </div>
 
-  <!-- モーダル7：データ移行（パソコン ⇄ 携帯） -->
+  <!-- モーダル7：データ移行 -->
   <div class="modal-overlay" id="transferModalOverlay">
     <div class="modal">
       <h2>💾 データ移行・バックアップ</h2>
 
       <div class="transfer-box">
         <h3>📤 ① 今の端末のデータを送る（書き出し）</h3>
-        <p class="transfer-desc">パソコンで入力したデータを下のボタンでコピーして、LINEやメールで携帯に送ってください。</p>
+        <p class="transfer-desc">入力した成績・予定・見た目設定をコピーして、LINEやメールで別の端末に送れます。</p>
         <textarea id="exportDataOutput" class="transfer-textarea" rows="3" readonly onclick="this.select()"></textarea>
         <div class="detail-actions">
           <button type="button" class="btn-sm btn-save" onclick="copyExportData()">📋 データをコピー</button>
@@ -1008,11 +1178,58 @@
     </div>
   </div>
 
+  <!-- モーダル8：🎨 見た目・アイコン設定 -->
+  <div class="modal-overlay" id="appearanceModalOverlay">
+    <div class="modal">
+      <h2>🎨 見た目・アイコン設定</h2>
+
+      <div class="form-group">
+        <label for="settingSiteTitle">サイトの名前</label>
+        <input type="text" id="settingSiteTitle" class="form-control" placeholder="自分による、自分だけのサイト" oninput="previewSiteTitle(this.value)">
+      </div>
+
+      <div class="form-group">
+        <label>テーマカラー着せ替え</label>
+        <div class="color-swatches" id="colorSwatches"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="dark-toggle-row">
+          <span>🌙 ダークモード（黒ベース）</span>
+          <input type="checkbox" id="settingDarkMode" class="switch-checkbox" onchange="toggleDarkMode(this.checked)">
+        </label>
+      </div>
+
+      <div class="transfer-box" style="margin-bottom:0;">
+        <h3>🖼️ 自分アイコン（好きな写真・イラスト）</h3>
+        <p class="transfer-desc">
+          ここで選んだ画像は、ロック画面と上のバーに表示されます。<br>
+          また、スマホのホーム画面用アイコンにしたい場合は、お好きな画像を <code>apple-touch-icon.png</code> の名前で <code>index.html</code> と同じフォルダに入れてアップロードしてください（下の「書き出し」ボタンでも作成できます）。
+        </p>
+        <div class="icon-setting-area">
+          <div class="icon-preview-circle" id="settingIconPreview">✨</div>
+          <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
+            <input type="file" id="iconFileInput" accept="image/*" style="display:none;" onchange="handleIconUpload(event)">
+            <div class="detail-actions">
+              <button type="button" class="btn-sm btn-save" onclick="document.getElementById('iconFileInput').click()">🖼️ 画像を選ぶ</button>
+              <button type="button" class="btn-sm btn-edit" onclick="clearCustomIcon()">標準に戻す</button>
+            </div>
+            <button type="button" class="btn-sm btn-edit" id="btnDownloadAppleIcon" onclick="downloadAppleTouchIcon()" style="width:fit-content;">📱 ホーム画面用(apple-touch-icon.png)で保存</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-save" onclick="saveAndCloseAppearance()">完了</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // 🔒 パスコード設定（お好きな数字に変更してください）
     // ==========================================
-    const PASSCODE = "0907"; // ← ここを好きな数字（4桁や6桁など）に書き換えてください
+    const PASSCODE = "1234"; // ← ここを好きな数字（4桁や6桁など）に書き換えてください
 
     const STORAGE_KEY = 'my_grade_dashboard_complete_v2';
     const PREV_STORAGE_KEY = 'my_grade_dashboard_complete_v1';
@@ -1113,6 +1330,209 @@
       else if (e.key === "Backspace") deleteKey();
       else if (e.key === "Escape") clearKeys();
     });
+
+    // ==========================================
+    // 🎨 テーマカラー・ダークモード・アイコン管理
+    // ==========================================
+    const THEME_PRESETS = [
+      { name: "ロイヤルブルー", color: "#2563eb" },
+      { name: "パープル", color: "#7c3aed" },
+      { name: "エメラルド", color: "#059669" },
+      { name: "サンセット", color: "#ea580c" },
+      { name: "ローズ", color: "#e11d48" },
+      { name: "モノトーン", color: "#334155" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      siteTitle: "自分による、自分だけのサイト",
+      themeColor: "#2563eb",
+      darkMode: false,
+      customIcon: ""
+    };
+
+    function adjustHexColor(hex, amount) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function hexToRgba(hex, alpha) {
+      let c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(x => x + x).join('');
+      const num = parseInt(c, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyAppearanceSettings(settings) {
+      const s = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+      const root = document.documentElement;
+      const color = /^#[0-9a-fA-F]{6}$/.test(s.themeColor) ? s.themeColor : "#2563eb";
+
+      document.body.classList.toggle("dark", Boolean(s.darkMode));
+
+      root.style.setProperty("--primary", color);
+      root.style.setProperty("--primary-dark", adjustHexColor(color, -25));
+      root.style.setProperty("--header-end", color);
+      root.style.setProperty("--header-start", adjustHexColor(color, -45));
+      root.style.setProperty("--primary-light", hexToRgba(color, s.darkMode ? 0.2 : 0.1));
+
+      const title = s.siteTitle && s.siteTitle.trim() ? s.siteTitle.trim() : DEFAULT_SETTINGS.siteTitle;
+      document.title = title;
+      document.getElementById("headerSiteTitle").textContent = title;
+      document.getElementById("lockSiteTitle").textContent = title;
+
+      const lockIconWrap = document.getElementById("lockIconWrap");
+      const headerIconWrap = document.getElementById("headerIconWrap");
+      const previewEl = document.getElementById("settingIconPreview");
+      const faviconEl = document.getElementById("dynamicFavicon");
+
+      if (s.customIcon) {
+        lockIconWrap.innerHTML = `<img src="${s.customIcon}" class="lock-avatar" alt="icon">`;
+        headerIconWrap.innerHTML = `<img src="${s.customIcon}" class="header-avatar" alt="icon">`;
+        if (previewEl) previewEl.innerHTML = `<img src="${s.customIcon}" alt="preview">`;
+        if (faviconEl) faviconEl.href = s.customIcon;
+      } else {
+        lockIconWrap.textContent = "🔒";
+        headerIconWrap.textContent = "✨";
+        if (previewEl) previewEl.textContent = "✨";
+        if (faviconEl) faviconEl.href = "apple-touch-icon.png";
+      }
+
+      const btnDl = document.getElementById("btnDownloadAppleIcon");
+      if (btnDl) btnDl.style.display = s.customIcon ? "inline-block" : "none";
+    }
+
+    function applySavedSettingsOnBoot() {
+      // ロック画面にも設定（ダークモード・色・アイコン・名前）を反映させる
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.settings) {
+            applyAppearanceSettings(parsed.settings);
+            return;
+          }
+        } catch (e) {}
+      }
+      applyAppearanceSettings(DEFAULT_SETTINGS);
+    }
+
+    function openAppearanceModal() {
+      if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+      document.getElementById("settingSiteTitle").value = appData.settings.siteTitle || DEFAULT_SETTINGS.siteTitle;
+      document.getElementById("settingDarkMode").checked = Boolean(appData.settings.darkMode);
+      renderColorSwatches();
+      applyAppearanceSettings(appData.settings);
+      document.getElementById("appearanceModalOverlay").classList.add("open");
+    }
+
+    function renderColorSwatches() {
+      const container = document.getElementById("colorSwatches");
+      container.innerHTML = "";
+      const current = (appData.settings?.themeColor || "#2563eb").toLowerCase();
+
+      THEME_PRESETS.forEach(p => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `swatch-btn ${p.color.toLowerCase() === current ? 'selected' : ''}`;
+        btn.style.backgroundColor = p.color;
+        btn.title = p.name;
+        btn.onclick = () => setThemeColor(p.color);
+        container.appendChild(btn);
+      });
+
+      const pickerWrap = document.createElement("label");
+      pickerWrap.className = "color-picker-wrap";
+      pickerWrap.innerHTML = `
+        <span>自由色</span>
+        <input type="color" class="color-picker-input" value="${current}" oninput="setThemeColor(this.value)">
+      `;
+      container.appendChild(pickerWrap);
+    }
+
+    function setThemeColor(color) {
+      if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+      appData.settings.themeColor = color;
+      saveToStorage();
+      applyAppearanceSettings(appData.settings);
+      renderColorSwatches();
+    }
+
+    function toggleDarkMode(isDark) {
+      if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+      appData.settings.darkMode = Boolean(isDark);
+      saveToStorage();
+      applyAppearanceSettings(appData.settings);
+    }
+
+    function previewSiteTitle(val) {
+      if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+      appData.settings.siteTitle = val;
+      applyAppearanceSettings(appData.settings);
+    }
+
+    function handleIconUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          // 256x256の正方形に中央トリミング＆軽量化
+          const canvas = document.createElement("canvas");
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          const dataUrl = canvas.toDataURL("image/png");
+          if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+          appData.settings.customIcon = dataUrl;
+          saveToStorage();
+          applyAppearanceSettings(appData.settings);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomIcon() {
+      if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+      appData.settings.customIcon = "";
+      document.getElementById("iconFileInput").value = "";
+      saveToStorage();
+      applyAppearanceSettings(appData.settings);
+    }
+
+    function downloadAppleTouchIcon() {
+      const dataUrl = appData.settings?.customIcon;
+      if (!dataUrl) return;
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "apple-touch-icon.png";
+      a.click();
+    }
+
+    function saveAndCloseAppearance() {
+      if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
+      const val = document.getElementById("settingSiteTitle").value.trim();
+      appData.settings.siteTitle = val || DEFAULT_SETTINGS.siteTitle;
+      saveToStorage();
+      applyAppearanceSettings(appData.settings);
+      document.getElementById("appearanceModalOverlay").classList.remove("open");
+    }
 
     // ==========================================
     // 🗓️ 日付ヘルパー（ローカル時間ベース）
@@ -1405,6 +1825,7 @@
     let copyingClubEvent = null;
 
     function init() {
+      applySavedSettingsOnBoot();
       const savedUnlock = localStorage.getItem(UNLOCK_KEY);
       if (savedUnlock === getPassHash(PASSCODE)) {
         unlockApp();
@@ -1416,6 +1837,7 @@
     function createFreshDefaultData() {
       const fresh = structuredClone(DEFAULT_DATA);
       fresh.club = createDefaultClubData();
+      fresh.settings = structuredClone(DEFAULT_SETTINGS);
       return fresh;
     }
 
@@ -1428,6 +1850,7 @@
           if (!appData.ratings) appData.ratings = structuredClone(DEFAULT_DATA.ratings);
           if (!appData.plans) appData.plans = structuredClone(DEFAULT_DATA.plans);
           if (!appData.club) appData.club = createDefaultClubData();
+          if (!appData.settings) appData.settings = structuredClone(DEFAULT_SETTINGS);
         } catch (e) {
           appData = createFreshDefaultData();
         }
@@ -1440,7 +1863,8 @@
               exams: prevData.exams || structuredClone(DEFAULT_DATA.exams),
               ratings: prevData.ratings || structuredClone(DEFAULT_DATA.ratings),
               plans: prevData.plans || structuredClone(DEFAULT_DATA.plans),
-              club: createDefaultClubData()
+              club: createDefaultClubData(),
+              settings: structuredClone(DEFAULT_SETTINGS)
             };
           } catch (e) {
             appData = createFreshDefaultData();
@@ -1451,6 +1875,7 @@
         saveToStorage();
       }
 
+      applyAppearanceSettings(appData.settings);
       syncSelections();
       renderAll();
     }
@@ -1493,8 +1918,10 @@
     }
 
     function resetData() {
-      if (confirm("入力したデータをすべてリセットして、初期データに戻しますか？")) {
+      if (confirm("入力したデータをすべてリセットして、初期データに戻しますか？（※見た目やアイコン設定は残ります）")) {
+        const keepSettings = appData.settings ? structuredClone(appData.settings) : structuredClone(DEFAULT_SETTINGS);
         appData = createFreshDefaultData();
+        appData.settings = keepSettings;
         saveToStorage();
         currentExamYear = "";
         currentExamName = "";
@@ -1555,7 +1982,7 @@
       const text = textarea.value;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          alert("データをコピーしました！LINEやメールで携帯に送って、携帯側の「データ移行」から読み込んでください。");
+          alert("データをコピーしました！LINEやメールで別の端末に送って、「移行」から読み込んでください。");
         }).catch(() => {
           textarea.select();
           document.execCommand("copy");
@@ -1573,7 +2000,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `seiseki_backup_${formatDateYMD(new Date())}.json`;
+      a.download = `my_site_backup_${formatDateYMD(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1597,9 +2024,11 @@
           exams: parsed.exams || {},
           ratings: parsed.ratings || {},
           plans: parsed.plans || {},
-          club: parsed.club || {}
+          club: parsed.club || {},
+          settings: parsed.settings || appData.settings || structuredClone(DEFAULT_SETTINGS)
         };
         saveToStorage();
+        applyAppearanceSettings(appData.settings);
         currentExamYear = "";
         currentExamName = "";
         currentRatingYear = "";
@@ -2248,7 +2677,7 @@
       banner.className = "planner-banner";
       banner.innerHTML = `
         <div>
-          <div style="font-size:1.15rem; font-weight:700; color:#115e59;">📅 ${escapeHtml(currentPlanName)}</div>
+          <div class="planner-banner-title">📅 ${escapeHtml(currentPlanName)}</div>
           <div style="margin-top:2px;">${countdownHtml}</div>
         </div>
         <div class="detail-actions">
@@ -2786,7 +3215,7 @@
 
       const timeText = getFormattedTimeRange(copyingClubEvent);
       document.getElementById("copyPreviewBox").innerHTML = `
-        <div style="font-size:0.75rem; color:#9a3412; font-weight:700; margin-bottom:2px;">コピーする予定</div>
+        <div style="font-size:0.75rem; color:var(--orange); font-weight:700; margin-bottom:2px;">コピーする予定</div>
         <strong>${CLUB_TYPE_LABELS[copyingClubEvent.type] || '練習'}</strong>
         ${timeText ? `｜🕒 ${escapeHtml(timeText)}` : ''}
         ｜${escapeHtml(copyingClubEvent.title)}
